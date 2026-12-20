@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Splitstone • The Fifth Note</title>
+<style>
+*{box-sizing:border-box}body{background:#070b1d;color:#ffe3a0;display:grid;place-content:center;margin:0;width:100vw;height:100vh;overflow:hidden;font-family:monospace;user-select:none}
+main{position:relative;width:min(100vw,177.77777vh);height:min(100vh,56.25vw)}
+canvas{width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none;outline:none}
+.transfer{position:absolute;left:49.84375%;height:8.3333%;width:36.875%;border:0;background:transparent;cursor:pointer}
+.transfer:hover,.transfer:focus-visible{outline:2px solid #9bf4e6;background:#ffffff16}
+html[data-teleos-fullscreen] .transfer{display:none}
+noscript{position:absolute;bottom:1rem;text-align:center;width:100%;background:#531f32;font:bold 18px system-ui}
+</style></head>
+<body>
+<main>
+<canvas id="tv" width="1280" height="720" tabindex="0" aria-label="Splitstone. Press A or Enter. Arrows move, Space jumps, E interacts, Q and R switch rocks. Escape pauses."></canvas>
+<button hidden type="button" tabindex="-1" class="transfer" id="write-file" data-teleos-windowed aria-label="Export campaign"></button>
+<button hidden type="button" tabindex="-1" class="transfer" id="read-file" data-teleos-windowed aria-label="Import a campaign here"></button>
+</main>
+<noscript>Enable JavaScript to play Splitstone. The cartridge works offline.</noscript>
+<input type="file" id="import" data-teleos-windowed hidden accept=".json,application/json">
+<a id="download" data-teleos-windowed hidden></a>
+<script src="splitstone.js"></script>
+</body></html>

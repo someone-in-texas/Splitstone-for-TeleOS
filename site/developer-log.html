@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splitstone • Developer log</title>
+<style>
+:root{color-scheme:dark;background:#0c1026;color:#fff1d3;font:clamp(16px,1.88vw,23px)/1.5 system-ui}
+body{margin:0 auto;max-width:48em;padding:3.4vw 5vw 10vw}
+body:before{position:absolute;content:"";left:0;top:0;width:100%;height:6px;background:linear-gradient(90deg,#60dacb 25%,#ffad58 25% 50%,#ff8293 50% 75%,#a896f2 75%)}
+header{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:1.5em}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
+h1{font-size:2.9em;margin:.28em 0 .15em;color:#ffce73;letter-spacing:-.04em;text-shadow:0 .06em #963c56}
+h2{color:#ffce82;font-size:1.45em}h3,strong{color:#80ead7}
+time{display:inline-block;font-size:.72em;margin-left:.5em;color:#dad5ff}
+small,summary{color:#80ead7}small{font:600 .78em/1.35 ui-monospace,monospace;letter-spacing:.075em}
+header p{margin:.7em 0}summary{cursor:pointer;font-weight:600}summary:focus-visible{outline:2px solid #ffce82}
+details{padding:.7em 1em;background:#171b39;border-left:.18em solid #70cfc3}
+details+details{margin-top:.6em}p,li{text-wrap:pretty}li{margin:.5em 0}
+section{border-top:2px solid #443962;margin:2em auto}section:first-of-type{margin-top:1.5em}
+img{width:100%;display:block;image-rendering:pixelated;background:#181a31;box-shadow:0 0 0 2px #5c527c}
+figure{margin:1em 0}figcaption{color:#dad5ff;font-size:.9em;margin-top:.55em}
+table{border-collapse:collapse;width:100%;font-size:.92em}
+th,td{border-bottom:1px solid #454169;text-align:left;padding:.48em .3em;vertical-align:top}
+th{color:#8ee9d6}tr:last-child td{border-bottom:0}
+@media(max-width:760px){header{display:block}body{padding-top:2em}header img{margin-top:1.4em}h1{font-size:2.4em}table{font-size:.84em}}
+@media(max-width:480px){time{display:block;margin:.45em 0 0}li{margin:.75em 0}ul{padding-left:1.3em}}
+</style>
+</head>
+<body>
+<header>
+<div><small>THE FIFTH NOTE &nbsp; / &nbsp; DEVELOPER LOG</small>
+<h1>Splitstone</h1>
+<p>Four little rocks, one missing friend and a mountain that carries sound.</p>
+<small>1–4 PLAYERS &nbsp; • &nbsp; OFFLINE</small></div>
+<img src="scenes/title.png" alt="The lantern train crosses a trestle above four tiny rocks at dusk.">
+</header>
+<section>
+<h2>Version 1.2.0 <time datetime="2026-12-20">20 December 2026</time></h2>
+<p>Remember that knocking under the riverbed? In <strong>The Knock Below</strong>, the crew follows it into an underground post office. There are eighteen new rooms, four new tunes and a mountain of undelivered invitations.</p>
+<p><strong>Finished The Fifth Note?</strong> Open your file and choose <strong>Start Chapter 2</strong> at camp. Your first route, discoveries, concert and Puzzle Club come along. You can still take the train home from the route map.</p>
+<p><strong>New crew?</strong> Choose Campaign to meet Pip or jump straight into Arcade. You can play every room with one controller. A friend can take over a spare rock along the way.</p>
+<ul>
+<li><strong>Five minutes?</strong> Start a Quick Mix or try a round of Moonball or Trestle Dash. Choose Practice in the lobby for a game without a clock.</li>
+<li><strong>A puzzle for the sofa?</strong> Move up once in Arcade to find Day Trips. Press A twice for The Midnight Local. You can also start with High Water, our first experiment with a lake and a spring.</li>
+<li><strong>A whole evening?</strong> In Party Night, vote for either board with left or right, or vote up for the guest game. Retract a vote with down. The gold ticket wins a tie. Rematches replace the last score. Open the set list with View.</li>
+<li><strong>Something to keep?</strong> Name up to six campaigns. Each gets its own wardrobe, route, discoveries, concert and puzzles. Local Arcade records live separately. The file manager offers export and import in windowed mode.</li>
+</ul>
+<h3>Controls</h3>
+<table>
+<thead><tr><th>Action</th><th>Standard pad</th><th>Keyboard</th></tr></thead>
+<tbody>
+<tr><td>Move or aim</td><td>Stick or D-pad</td><td>Arrows or WASD</td></tr>
+<tr><td>Jump, join or confirm</td><td>A</td><td>Space or Enter</td></tr>
+<tr><td>Use, release or go back</td><td>B</td><td>E or Backspace</td></tr>
+<tr><td>Strike or pound in midair</td><td>X</td><td>F</td></tr>
+<tr><td>Tuck or brace</td><td>Y</td><td>Shift</td></tr>
+<tr><td>Switch rocks or hold for portraits</td><td>LB / RB</td><td>Q / R</td></tr>
+<tr><td>Ping and pin clues</td><td>LT</td><td>G</td></tr>
+<tr><td>Overview</td><td>View</td><td>Tab</td></tr>
+<tr><td>Pause</td><td>Menu</td><td>Esc</td></tr>
+</tbody>
+</table>
+<p>The lowest-numbered player advances speech and chooses for the group. Everyone can pause, join, vote and dress a rock. In the wardrobe, press B when ready and choose another rock to fit. The lead player chooses Done or presses Menu to return.</p>
+<p>Type to replace a highlighted name, or press Backspace to clear it. On a controller, use X or the back arrow on the letter board. Confirm an empty field to keep the suggested name.</p>
+<p>Press X while paused to see Pip’s guide. It follows your button mapping. You can also remap, toggle holds, change assist levels, adjust text and motion, or turn off vibration in Options. A second keyboard player joins with H and moves with IJKL.</p>
+<details><summary>Reveal how the shared mechanisms work</summary>
+<p>A rock stays put when it takes a job. Switch away and the other three can use what it’s holding. Ping a mechanism to trace its connection. You can show four views even when playing alone.</p>
+<p>One world keeps the mill, trolley, conveyor and office in step. A rock can hold a piston while a friend rides the water it displaced. In the freight yard each switch has its answer on the next screen. Ask for another clue in Pause to get a more direct hint. The notes below include individual solutions behind their own reveals.</p></details>
+<p>The pixel art, lettering, dialogue, sample bank, sound effects and 27 instrumental tracks were created for Splitstone. The sound of the mountain starts with four notes. Listen for who plays the fifth.</p>
+</section>
+<small>FROM THE WORKBENCH &nbsp; / &nbsp; NEWEST FIRST</small>
+<!-- entries -->
+<section><h2>20 December 2026 · A reply from below</h2>
+<p>The first story ends with a question from the riverbank. For the second, we sent a folded letter down through a gap in the stones. It turned up in a place where even the stamps need two rocks to hold them still.</p>
+<figure><img src="scenes/spring.png" alt="Skim jumps across a spring at sunrise. Three friends wait on the bank under lines of festival flags."><figcaption>On the way to the Lantern Run. The river has come up for air.</figcaption></figure>
+<details><summary>Meet the postmaster and see the underground route</summary>
+<figure><img src="scenes/post.png" alt="Purl the postmaster stands in front of the four sorting canals and explains the invitations."><figcaption>Every year, one invitation goes to the Mountain. Every year, it comes back.</figcaption></figure>
+<figure><img src="scenes/pilot.png" alt="A glowing paper boat floats between adjustable signs in a blue cave. Three smaller views show the other piers."><figcaption>Paper Pilot. Even with one controller you can keep an eye on all four piers.</figcaption></figure>
+<figure><img src="scenes/stream.png" alt="An illustrated field notebook traces a stream from a sink through limestone to a spring."><figcaption>Open Field notes at camp and press A to trace the hidden stream.</figcaption></figure></details>
+<p>The music starts with two stone knocks, answered from the opposite bank. At the sorting belt, try counting the stamps in groups of two, two and three. The river tune comes back at the parade. Listen for the third note to rise a little on its return.</p>
+<p>Press X at camp to open the concert. Browse with the shoulder buttons to hear a new piece after reaching its stage. The original six hidden bars still make their own tune.</p></section>
+<section><h2>20 December 2026 · Three tickets for the train</h2>
+<p>At the end of a Party Night round, each rock shows what it did for the team. The vote stays open until the lead player confirms. Press down to take back a vote or X to try the same round again.</p>
+<figure><img src="scenes/party.png" alt="Four players earn gold on Crystal Radio. One votes to climb and three choose Trestle Dash."><figcaption>Thirteen towers each. The gold ticket shows where the crew will go next.</figcaption></figure>
+<p>In Pick a board, press A to replay or X to go straight to the next board you opened. If you’re learning a new game, try Practice from the specimen shelf. Watch the demo for the buttons you chose in Options.</p></section>
+<section><h2>18 December 2026 · One more fitting</h2>
+<p>A short fade softens the trip between rooms. Reduced Motion takes you straight there. Player 1 now turns the page during conversations, so a friend can finish a jump without skipping a line. If the lead leaves, the lowest remaining seat takes over. Everyone can still vote for the next round.</p>
+<p>Browse a favorite and see it beside the outfit you’re wearing. Keep is selected first. Choose Load to try it on, then press Y to undo if you change your mind. Even if a friend fills the rack while you’re deciding, you’ll get the exact outfit in the preview.</p>
+<p>Ready early? Pick a spare rock to dress while keeping your own. Friends can fit different rocks at once. A new player can take over a spare at any time. The wardrobe stays open until Player 1 selects Done.</p>
+<figure><img src="scenes/fit-crew.png" alt="Two players dressing the crew and comparing a saved favorite with a current outfit"><figcaption>One ticket each, four outfits to choose.</figcaption></figure></section>
+<section><h2>18 December 2026 · Packing the cartridge</h2>
+<p>Version 1.0.0 includes the game, cover and this illustrated log. All 16 scenes here came from the running game. The separate listening album has 23 tracks, about 28 minutes in total. The editable project includes the sample recipes, music patterns, artwork, test drives and packaging tools.</p>
+<p>The local test suite reached 421 passing checks. We also ran a cleanly unpacked build through the TeleOS cartridge loader and game session, suspended it halfway around the junction and carried on to the credits. The tests feed simulated button presses. We still need a real sofa and controllers to judge the feel of the vibration.</p></section>
+<section><h2>18 December 2026 · The lamplighters</h2>
+<p>Each campaign cart ride now keeps your best lamp count on the map. Light every lamp on a ride for a star. Try to earn three, including the tiny string above the last rooftop. A missed lamp costs nothing. The controls work all the way from gentle braking to full boost, on the original tracks and on remixes.</p>
+<details><summary>Reveal the prize for all three rides</summary><p>The ticket office has brass wings, bright wheels and gold trim waiting for the cart. It can come with you on the last trip too.</p>
+<figure><img src="scenes/lanterns.png" alt="An airborne mine cart with gold trim and three earned stars."><figcaption>A second trip down the Carbon Line.</figcaption></figure></details>
+<details><summary>Reveal the ride home after the rescue</summary><figure><img src="scenes/ride.png" alt="The moon shines over a little cart with all four rocks and Pip together."><figcaption>Five tickets home. There’s nothing to press here.</figcaption></figure></details></section>
+<section><h2>18 December 2026 · Traveling light</h2>
+<p>A browser can advertise controller support and then refuse to read any buttons. We reproduced the resulting blank screen, fixed the input poll and tried again with storage and audio disabled too. In both Chromium and WebKit, two keyboard players started an adventure called Echo, walked to the river, paused and exported it. With storage blocked, the card says “Memory only”. Export before you close the page.</p>
+<p>The release now has a quick guide at the top of this log. The TeleOS log reader can open it even while all four levers are occupied in a suspended game.</p></section>
+<section><h2>18 December 2026 · Some very tall hats</h2>
+<p>We tried all 216 pairings of hat slot and silhouette, including four black towers of pebbles. The name markers now leave the chef’s toque, observatory and little steam train room to move. In the display cases, numbers point up from the floor to keep the clues clear. The lights on the relay also sit a little higher.</p>
+<figure><img src="scenes/ducklings.png" alt="Two views of a spout above the wheel and two of the ducklings below. Chip has a golden triangle."><figcaption>Four players at the seed chute. You can see what Chip is carrying from both sides of the mill.</figcaption></figure>
+<p>The seedpods sprouted. They travel visibly in a rock’s hand after a catch, so the person upstairs can check the shape without interrupting a delivery.</p></section>
+<section><h2>18 December 2026 · A face to go with the name</h2>
+<p>Orr brought a hard hat to the quarry. The shipping clerk is a very serious owl, and Vera Venn has a jeweller’s loupe. All six railway staff and Pip have new animated portraits. A talking rock uses the look you gave it, even if all four of you chose the same name. We tried “Pip”.</p>
+<figure><img src="scenes/orr.png" alt="Orr, a badger in a hard hat, explains a basalt outcrop at sunset."><figcaption>Orr the surveyor at the First Seams.</figcaption></figure>
+<p>Every line now has a stable identifier. The largest dialogue type fits the longest exchanges in three lines or fewer. A saved conversation still works with an earlier file that has only a name and text.</p></section>
+<section><h2>18 December 2026 · The sidings in a two-player split</h2>
+<p>The wide view of the Midnight Local has a little more railway on either side of the controls. Suspended signs show where your rail starts and where it goes. A small lamp comes on when your neighbor takes their lever, including when someone switches away. In the latest two-player test, controllers two and four finished the Graphite route and collected all six bars and 58 flecks.</p>
+<figure><img src="scenes/sidings.png" alt="Two stacked views of the hoist and wash house, each flanked by suspended signs."><figcaption>Two players at the interchange. The other rocks have live status portraits on the divider.</figcaption></figure>
+<p>A wide view also turned up a sliver of empty sky beside the shortest rooms. Seven scenery palettes now have a pixel test that covers both edges.</p></section>
+<section><h2>18 December 2026 · Recognizable faces in Arcade</h2>
+<p>Your title-screen wardrobe now comes along to Arcade. Your name stays with your rock, and a shoulder tap switches between personal looks, saved favorites and the costumes on the shelf. The two keyboard seats and all four controllers can choose independently. We skip identical outfits and leave the campaign’s hats and perks at camp.</p>
+<p>Two keyboard players wearing custom outfits went directly from the lobby into a round in Chromium and WebKit. The six named files, backups and favorite list stayed unchanged.</p></section>
+<section><h2>18 December 2026 · A long afternoon on the test bench</h2>
+<p>We measured the actual Web Audio signal in Chromium and WebKit, taking each of music, effects and menu sounds in turn. Muting everything produced silence. A final silent gain kept the test off the speakers.</p>
+<p>Three runs through the 38 rooms used held directions, conflicting buttons and unexpected combinations of actions. We validated 133,949 interrupted saves across 4,090,576 simulated steps and reloaded 2,663 times on newly selected controller seats. These checks complement the full playthroughs that solve the puzzles.</p></section>
+<section><h2>18 December 2026 · A band for every board</h2>
+<p>Each of the nine Arcade boards now has its own tune. Listen for the walking bass in Reversing Yard, the rising flute in Warm Updraft and the answering notes across the stereo field in Forked Beam. Start a chain for an extra percussion part. Reach the board’s gold chain length and a second instrument harmonizes with you. The music stays in time if the chain breaks.</p>
+<p>The wardrobe gets a waltz called “A feather for the tailor”. The new reed, marimba and felt piano bring the instrument bank to sixteen. All twenty-three pieces are in the soundtrack and available from the Camp Concert as you explore. Everything is instrumental. We checked the new arrangements with and without both extra parts and moved the reed’s loop to a gentler spot on the wave.</p></section>
+<section><h2>18 December 2026 · Keeping the first explorer in sight</h2>
+<p>A crew member who opened one case early could walk right out of frame. The camera now keeps the clue still until you get close to the edge, then follows you along the open passage. The split is also ready when loading a far-flung party in the middle of a conversation.</p>
+<p>We watched the camera bounds throughout controller-driven expeditions at all four party sizes, then checked the early exit on its own, including after a save and reload. A pinned clue at the river also gets its own space above the bank.</p></section>
+<section><h2>18 December 2026 · A second window on the same party</h2>
+<p>In Chromium and WebKit we opened a campaign in two windows, renamed it in one and played on in the other. The export in the older window contained that crew’s progress. The new name, save and backup all survived on disk. The game and every picture in this log also loaded from a nested folder on a local static server with outside requests blocked.</p>
+<p>Source checks now flag unused imports, variables and parameters at build time.</p></section>
+<section><h2>18 December 2026 · Protecting the selected file</h2>
+<p>A direction and confirm can arrive on the very same frame. The campaign picker now checks the destination card after moving. Erasing or overwriting a file always takes a separate press. If the card changed while you were naming a party or previewing a file, you get to see the new card first.</p>
+<p>Leaving the game open in two windows can give two crews different ideas of where they last camped. If a newer save turns up, the older window keeps its progress in memory so you can export it before you leave. We also tightened the import checks for interrupted trolley tests, parcels and the river.</p></section>
+<section><h2>18 December 2026 · A longer Party Night</h2>
+<p>The next-round vote now fits three choices. Press left or right for a board, up for a guest game and down to clear your vote. No votes? Keep pressing confirm and the game will mix in a train trip or a visit to Lantern Lake. Your group can play all twelve guests before one comes around again.</p>
+<p>View opens the evening’s set list. A rematch replaces the current line and preserves the rest. The recap lasts until you leave. Specimens, rules and best scores stay on the console.</p>
+<p>A button-driven endurance test ran 120 rounds at each party size. Each run covered three hours and three minutes of simulated play. We separately replayed eight full rounds through the cartridge in Chromium and WebKit and compared the scorebook and all twelve campaign and backup values.</p></section>
+<section><h2>18 December 2026 · Trestle Dash</h2>
+<p>Someone put a picnic on the roof of the express. Jump the baskets as your button lights up. Once you have the hang of Orchard Run, try ducking a hanging sign, ringing a bell or keeping up with the train on the return journey. Each signal passes the next player one eighth note later. Half the crew can light a lantern. A full wave is worth extra.</p>
+<figure><img src="scenes/trestle.png" alt="Four players take turns hopping over a basket on the Night Mail."><figcaption>Press once when the button above your rock lights up. In Practice the train waits.</figcaption></figure>
+<p>All six routes are open from the start. Each lasts 80 seconds, the length of the new instrumental “Tickets, please!” A short count-in lets everyone get their bearings after a pause. We shifted the beats inside the music’s phrases so that every variation of the same route offers the same number of lanterns.</p></section>
+<section><h2>18 December 2026 · Pip’s pocket guide</h2>
+<p>From Pause, tap the left face button (F on keyboard) for a little silent demonstration. There are nine pages. Up and down turn the pages, the top button freezes the picture and the shoulders step through the movement. Select the guide from camp with View or find it in Options under Controls. The little films borrow your party’s costumes. The game waits.</p>
+<p>Turn on Toggle holds and try Down + Ping. Pick one of the four signals with a direction and tap Ping again to send it. This also works from a station. Your lever stays exactly where you put it.</p></section>
+<section><h2>18 December 2026 · Four dressing rooms</h2>
+<p>In a group, Back marks you ready. You can still change your mind while the others dress. When everyone is ready the wardrobe closes. Menu finishes for the whole group. A solo player can still put on a favorite and leave with one tap.</p>
+<figure><img src="scenes/fitting.png" alt="Four players lock a tall silhouette, preview a jump, wait for friends and slide down the test slope."><figcaption>The observatory fits even on a tower of pebbles.</figcaption></figure>
+<p>Someone sharing a keyboard can now spot H on the open camp seats. We tried both sets of keys together, filled all six files with typed names, changed one, cancelled an erase and checked again after a reload in two browsers.</p></section>
+<section><h2>18 December 2026 · Riding the rails</h2>
+<p>Through the hoist window you can follow one strip of brass all the way to the next screen. The lamp, trailing sparks and return trip sample that same track. When it stops, look for two lit sockets. We tested all four raised approaches, including wrong turns and a second launch without leaving your lever.</p>
+<p>Profiling with four controllers and music playing at 1080p on an Apple M5 gave about 60 frames per second in both the junction and Crystal Radio in WebKit and Chromium. Caching the painted curtains also brought the WebKit lobby’s average frame callback down from 3.3 to 0.7 milliseconds on that machine.</p></section>
+<section><h2>18 December 2026 · On the native cartridge player</h2>
+<p>A disposable TeleOS game session loaded the manifest and ran the Diamond route with four simulated pads through the real input bridge. At the junction we suspended the game, opened the developer log, and held several buttons through resume. The cart, four occupied selectors and all the campaign discoveries survived. The file at the credits matched the input test.</p>
+<p>We also timed the built game on an Apple M5 at 1920 × 1080. In headless WebKit and Chromium, the four-pane junction and Echo Chamber both averaged about 60 frames per second. These were separate real-time runs. The automated native playthrough uses a test display clock, simulated controllers and no physical motor output.</p></section>
+<section><h2>18 December 2026 · Lantern Lake is open</h2>
+<p>Choose Moonball in Arcade. Stand over a landing marker to return a falling seedpod. Lean to steer or let go to aim for a bell. Tap jump before the catch to reach the high ones. A pass to someone else earns a bonus and ringing all five bells scores 350 extra points.</p>
+<figure><img src="scenes/moonball.png" alt="Four players on a moonlit wooden jetty. One gold and one blue seedpod fly toward the bells."><figcaption>Two Moons, one of six courts. Try Summer Festival for a different rule every fifteen seconds.</figcaption></figure>
+<p>One four-player run visited every court and all seven Day Trips with six occupied campaign files. The saved files stayed byte-for-byte identical in WebKit and Chromium. The crew also tried untimed practice and a controller change. Scores for a changing group have a separate column.</p></section>
+<section><h2>18 December 2026 · A new game of catch</h2>
+<p>After the first catch at the river we kept wanting to play. Moonball turns that idea into a full-team rally. The landing marker follows the same arc, wind and reflections as the pod. A miss sends the next serve into a gap. This stopped a row of unattended controllers from ringing bell after bell.</p>
+<p>The new tune is <i>Bells on the Water</i>. Forty measures at 128 beats per minute fill one 75-second round. The recording is track twelve on the companion album.</p></section>
+<section><h2>18 December 2026 · Four players on the same stone</h2>
+<p>We gave everyone the same black obsidian look and ran into the same wall. Only the front rock’s number survived. The numbers now spread out at the edges of the screen, with short lines showing where each player stands.</p>
+<p>Timed tests played every combination of the nine boards and nine rule sets. The fastest scripted inputs reached gold on all 81 combinations in solo and four-player runs. An extra set of tests adds a delay after button presses and switches. That measures how much time the controls allow. We still expect a real sofa full of people to make different choices.</p></section>
+<section><h2>18 December 2026 · Pip’s Puzzle Club opens after the encore</h2>
+<p>Back at camp, use the top face button or Shift. Everyone has a numbered pointer. Take turns turning valves, moving organ slabs, sliding stamps, weaving prisms, running the mail and clearing a baggage jam. The table keeps each plan’s position, undo history and best scores in that campaign file. A hint from Pip sets up a move. Match par without a hint to earn a star.</p>
+<details><summary>Inside the club and behind the scenes</summary><figure><img src="scenes/club.png" alt="Four numbered pointers on a railway map in Night Mail."><figcaption>On this board every rail needs a train. A second visit is allowed.</figcaption></figure><p>We replayed the entire campaign and all 467 optimal puzzle moves using four simulated controllers in Chromium and WebKit. Both saves matched the simulation. A separate test played all 48 on one controller.</p></details></section>
+<section><h2>18 December 2026 · Proving the puzzles</h2>
+<p>There are forty-eight working plan designs for an optional Puzzle Club. The shortest route to every goal is checked from the starting arrangement. The plans use six different rules. A move in Packing Day shifts one case by one square. The last plan takes at least 32 moves.</p></section>
+<section><h2>18 December 2026 · Experiments at camp</h2>
+<p>Field Notes now opens a book of six playable illustrations. Each page appears after the crew makes the corresponding discovery. Press A to try the sketch. In the shipping office sketch, X slides the crystal aside. The party in the margins wears your outfits.</p>
+<p>The drawings and text are local. References and notes on the fictional mechanisms are in the editable project’s science notes.</p></section>
+<section><h2>18 December 2026 · Amber souvenirs</h2>
+<p>Find amber on a trail and reach the exit to keep it. Each fleck pays once. You can come back for the rest. The route map counts finds by room and shows one souvenir hat per stage. Both Carbon Line trails have their own flecks and either earns the little locomotive. Recover the whole camp tune for a seventh hat.</p>
+<p>Solo and four-player input runs collected 58 flecks on a full route. The fourth stage has four more on the other branch. Clear both workshops and finish the chapter to switch helpers for a gallery replay. Your first choice stays on the file.</p></section>
+<section><h2>18 December 2026 · Follow the signal</h2>
+<p>Tap the ping trigger near a mechanism. Bright corners mark both ends of a connection and a dotted trail crosses the actual panes. It still works with different people in control and in the four-way overview. Hold the trigger for a direction instead, then release to leave a message.</p>
+<p>Both browser engines ran a disconnect during a braced rail, a replacement pad, a switch to fewer players and a reload with one controller. Web Audio stopped on Home and resumed without opening a second audio clock. In the mill, the low waterline now stays in the picture even at four players.</p></section>
+<section><h2>18 December 2026 · Keep the file, pass the controller</h2>
+<p>A pad can take over a missing seat without disturbing its mechanism. Reconnect the original controller or confirm on a replacement. Choose Back to play with fewer people. Seven pad actions can trade buttons in Options. Hold a shoulder for portraits or enable Toggle holds and use Up with a shoulder.</p>
+<p>On supported pads, the game asks for a short tap on selected events. The longest is 48 milliseconds. The game skips unavailable or coarse motors, and vibration can be turned off in Audio. A failed campaign autosave now has a clearly marked in-memory copy to export in the current session.</p></section>
+<section><h2>18 December 2026 · Files and footholds</h2>
+<p>Windowed import shows the old and incoming crews side by side. Switching slots or entering full screen cancels an unfinished transfer. A file with impossible rail positions, conflicting jobs or an invalid circuit stays out of the library.</p>
+<p>Testing jumps and switches across every room found a lowered organ pipe that could catch a rock beneath the screen. The ledge now disappears completely until it rises. A parked companion on the mill bridge rides the water back down to safety if someone releases the piston.</p></section>
+<section><h2>18 December 2026 · The six bars</h2>
+<p>The river call moves through ten longer arrangements. Hold a route open in the freight room and listen for the rail speaker. At camp, press X for Camp Concert. Each recovered bar adds its own instrument. Mute a part with A, restart with X or browse music from places you’ve reached with the shoulders.</p>
+<p>All sounds are made from local sample recipes. The source tree includes a stereo recording of each cue. The loop tests check note pitch, the join and enough space in the mix for footsteps and signals.</p></section>
+<section><h2>18 December 2026 · Day Trips · Seven rooms on a fresh console</h2>
+<p>From Arcade, press Up once, choose Day Trips and confirm The Midnight Local. Each player can join with the confirm button. Try the original layout or pick Remix. A stopwatch tracks clean, assisted and mixed crews separately, and Practice hides it. The seven rooms use Arcade storage. We tested each one at every crew size with six occupied campaign files.</p></section>
+<section><h2>18 December 2026 · One More Round · Party votes</h2>
+<p>Everyone gets a vote between Party Night rounds. Choose with left or right, then confirm to play. The gold ticket shows which card wins a tie. The bag gives every unlocked board a turn, and a rematch keeps the same seed. Nine rules now work with nine boards. Double Shift opens two paths at once. Low Gravity gives the geodes more bounce. Borrowed Time starts at one minute and ends by two and a half.</p><p>Try all 81 combinations. The picker tracks clears, the specimen shelf remembers medals, and up and down page through records. We ran every combination with both solo and four-seat simulations.</p></section>
+<section><h2>18 December 2026 · Keeping the band together</h2>
+<p>On the ledges above the railway, free companions used to stop at the first gap. They now remember a jump after someone lands it. A saved party can follow the same crossing later. In the solo test at Platform Zero, all four stayed in one view. Simultaneous shoulder taps also use the same starting lineup, so the second player to claim a rock stays with their original pick.</p></section>
+<section><h2>18 December 2026 · From the title screen to the credits</h2>
+<p>Recorded controller inputs now replay against the offline cartridge in Chromium and WebKit. Runs used both Carbon Line routes and one to four simulated pads, including players in seats two and four. Each route found six bars. A separate solo run finished all nine Arcade boards with six occupied files and left every campaign record and backup identical.</p><figure><img src="scenes/platform.png" alt="The crew races through a crystal tunnel in a cart."><figcaption>Night Shift in a browser run.</figcaption></figure></section>
+<section><h2>18 December 2026 · The Private Collection · A complete journey</h2>
+<p>All six stages now connect. Four cabinets, two friends with very different ideas about shutters and an overzealous sorter stand between the party and the river. We tested each route through every reachable arrangement of the final relay. If you need a nudge after the three regular clues, ask again for a switch to try.</p><details><summary>Reveal a few details about the rescue</summary><p>The inspection dot behind calcite belongs to the next cabinet. The grabber leaves a hatch open after a miss, so there’s no rush to park a rock. After the rescue, watch the cart on the way home. The wardrobe changes what happens on the bridge.</p></details></section>
+<section><h2>18 December 2026 · Night Shift and the downhill ride</h2>
+<p>Two locals need a points operator and a brake each. At the second junction the crews change jobs. A solo player's brake catches at every signal, so there is time to look around and switch rocks. The abandoned station hides a piece of music. In the cart, anyone can jump over crates or duck under low signs.</p></section>
+<section><h2>18 December 2026 · The Double Invoice and The Carbon Line</h2>
+<p>Two routes now lead to the freight interchange. Pella runs the sorting floor. Nell works with graphite. Choose a door together. You can revisit the fork from the route map without changing the original history of your file.</p><details><summary>Reveal the signal circuit</summary><p>Test the cut stone and the pencil. Follow the blueprint from the green contact to the brass one with a continuous line. Move back a cell to erase. The relay only controls the signal. Another supply lifts the gate when a teammate pulls the motor lever.</p></details></section>
+<section><h2>18 December 2026 · The Gravel Bar and The Organ Pipes</h2>
+<p>The new slopes reward a tucked roll. The ducks expect deliveries, the survey beetle can knock a hole in a wall, and a friend can be a ramp. A deliberate pound makes the organ columns sing. Look for two hidden bars above the ordinary path.</p><details><summary>Show what makes the pipes answer</summary><p>One shaft displays the fracture shape for the next key in the other shaft. Jump, then strike to pound it. In the duet the active shaft trades places after each good note. The organ is the surveyor’s invention. Cooling basalt really can split into polygonal columns.</p></details></section>
+<section><h2>18 December 2026 · Six parties and a wardrobe</h2>
+<p>Campaign saves now keep names, looks, gear, checkpoint and latched machinery. Try the on-screen alphabet or type directly. Windowed imports show the destination and incoming party side by side. A damaged file falls back to a last good copy when possible.</p><p>The six-file test created six parties, played and reset Arcade, then compared all six records and backups byte for byte. A second test came back to the freight shaft with just one controller in seat four. The original selector was still braced.</p><figure><img src="scenes/wardrobe.png" alt="The wardrobe showing all four initial rock outfits"><figcaption>Use the shoulders to edit an unclaimed rock, or have everyone dress at once.</figcaption></figure></section>
+<section><h2>18 December 2026 · One More Round · Nine Arcade boards</h2>
+<p>Choose Arcade, press confirm for Quick Mix, and move as soon as the demonstration ends. Confirm again to skip it. Use Pick a board for a favorite or Party Night for an ongoing shuffle. Bronze opens another layout. Practice runs without a timer, and you can finish from Pause.</p><figure><img src="scenes/parcel.png" alt="An arcade geode carried to a matching cart in Parcel Falls."><figcaption>Special Delivery. Watch the shape in the middle of the geode.</figcaption></figure><p>Our four-player climbing test found a streak that broke whenever a second climber stood still. Now a teammate’s successful landing can tow you up in a rescue bubble. Crystal Radio waits at an unarmed tower. The score shelf separates mixed crews, practice, assisted play and standard runs.</p></section>
+<section><h2>18 December 2026 · The night train and the alleged second shipment</h2>
+<p>The lantern trolley now travels between four living branches. Testing the approach from the far end exposed a problem. Following the rock too closely cut off the receiving socket. The freight cameras now keep both ends of every rail visible.</p><p>The shipping office keeps the glass, stamp and ink positions when you switch. A rejected stamp sends an empty crate around the belt. Try watching the ink while a friend turns the calcite.</p><details><summary>Show how the junction works</summary><p>The letter on the left belongs to the preceding selector. Read the far end of A’s rail at B, then B’s at C, C’s at D and D’s at A. Four rocks must hold four levers. You can send the lantern from any of them.</p><img src="scenes/junction.png" alt="All four braced selectors in the freight shaft."></details></section>
+<section><h2>18 December 2026 · First playable · High Water</h2>
+<p>Pip now bats a seedpod back, and the lake responds to landings in another passage. We widened the little side views so a solo player can see the consequences from the piston. The river rocks in 6/8. Each note has a different voice in our local sample bank.</p>
+<figure><img src="scenes/river.png" alt="A golden seedpod hangs in the air above the rocks at sunset."><figcaption>The first browser run on the gravel bar.</figcaption></figure>
+<details><summary>Reveal the mill solution</summary><p>Land on the piston in the upper passage. Interact to stay on it, switch rocks, then cross the floating bridge below to pull the pin. A spring holds the bridge briefly after a landing, but the wheel only locks with two rocks.</p></details></section>
+<section><h2>18 December 2026 · Four pairs of boots</h2>
+<p>Skim, Chip, Roo and Mica have their first outfits. The sprite sheet pairs eight silhouettes with a shared foothold. We lowered the collars and gave the boots two extra pixels after a test fitting. Those very serious feathers have their own landing animation.</p></section>
+<section><h2>18 December 2026 · The first page</h2>
+<p>The starting point was a question for two people on a sofa. What if every time you jumped, the lake on someone else's screen went up? Our first stretch of river will test that idea. One player should be able to set up the same solution, one rock at a time.</p></section>
+</body></html>

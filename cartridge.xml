@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cartridge schema="1" id="games.splitstone">
+  <title>Splitstone</title>
+  <repository>https://github.com/someone-in-texas/Splitstone-for-TeleOS</repository>
+  <version>1.2.0</version>
+  <updated>2026-12-20</updated>
+  <genre>Co-op Puzzle Platformer</genre>
+  <players min="1" max="4"/>
+  <description>Four little rocks. One missing friend. Split up to solve a mountain of puzzles, or jump straight into a quick arcade round.</description>
+  <controls>Move with the stick or D-pad. A jumps and B interacts. Use the shoulders to switch rocks. Menu pauses.</controls>
+  <runtime type="web" root="site" entry="index.html" network="offline" suspension="managed"/>
+  <input gamepads="standard"/>
+  <developerLog src="developer-log.html"/>
+  <icon src="cover.png"/>
+</cartridge>

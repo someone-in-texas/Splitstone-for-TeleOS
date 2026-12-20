@@ -1,0 +1,72 @@
+![Splitstone · The Fifth Note. Four little rocks meet a paper boat below the lantern train.](docs/banner.png)
+
+# Splitstone for TeleOS
+
+Four rocks miss their friend. A very small railway goes a very long way.
+
+**[Download the game for offline play](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.2.0/Splitstone-1.2.0.zip)** · [Soundtrack](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.2.0/Splitstone-1.2.0-Soundtrack.zip) · [Release notes and checksums](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/tag/v1.2.0)
+
+Splitstone is a puzzle platformer for **one to four players** on the same screen. Hold down a piston to lift a bridge on a friend's side of the mountain. Playing alone? Leave one rock on the piston, switch to another and cross the bridge yourself.
+
+## Start playing
+
+- **[TeleOS for Mac](https://github.com/someone-in-texas/TeleOS-for-Mac)** — In windowed mode choose **Add Game → From GitHub**. Paste `https://github.com/someone-in-texas/Splitstone-for-TeleOS`, review the source and install. For a downloaded copy, unzip it and use **Choose Local** to select `cartridge.xml`.
+- **Desktop browser** — Unzip the game and open `site/index.html` in a recent browser. Keep the folder together. Press Enter to start and enable sound.
+- **Coming back** — Open the same campaign slot. Keep the same browser profile and address for local saves. In windowed mode, **Campaign → Manage** lets you export a backup or import a file. Arcade keeps its own scores.
+
+The game runs from disk. No build, account or network connection is needed to play. The [illustrated developer log](site/developer-log.html) opens locally and hides puzzle solutions until you ask.
+
+## Two chapters, one adventure
+
+In **The Fifth Note**, follow Pip through the mill, the organ pipes and the night trains. Choose a route through the Carbon Line, then come back to see what you missed. Listen closely at the end.
+
+After the first credits, choose **Start Chapter 2** at camp to begin **The Knock Below**. Follow the sound under the riverbed into a cave post office where the mail travels by paper boat. The three new stages add 18 rooms, bringing one route to 53 rooms and the whole map to 56. Your old ending, route choice, collection and Puzzle Club are still yours.
+
+**Three rooms left?** At camp, open **Route map** and return to the fork in stage 4. Take the other door. Both sets of discoveries count, and the crew remembers which way you went the first time.
+
+| Steer a letter through the caves | Jump across the spring |
+| --- | --- |
+| ![A glowing paper boat between four adjustable signs, with three teammates watching from other piers.](site/scenes/pilot.png) | ![A little blue rock leaps across the water under a line of festival flags.](site/scenes/spring.png) |
+
+## Tonight on the sofa
+
+[Open the illustrated guest card](docs/party-guide.png) on a phone for the vote controls, the six game tips and both keyboard layouts.
+
+- **Try the four-way junction.** Select Arcade. Other players press A to join. Move up once to Day Trips, then press A twice to start The Midnight Local. Walk to a lever and press B. It stays braced while you switch rocks. Adjust with ↑ and ↓. Any braced rock can send a test lantern with A.
+- **Play for a few minutes.** Start Quick Mix and try one of three short rounds, or choose Moonball for a 75-second rally or Trestle Dash for an 80-second run. X in the lobby toggles untimed practice.
+- **Keep playing.** In Party Night, vote left or right for a board, up for a guest game or down to take your vote back. The gold card wins a tie. A continues, X retries and View shows the set list. In Pick a board, A replays the same round and X takes you to the newly unlocked board or back to the current one.
+- **Save a longer adventure.** Choose Campaign, name one of six files and join at camp. The map lets you revisit discoveries and try the other branch. Arcade works with all six slots empty or full and has its own records.
+
+| Action | Standard pad | Keyboard 1 | Keyboard 2 |
+| --- | --- | --- | --- |
+| Move | Stick or D-pad | Arrows or WASD | I J K L |
+| Jump, confirm, join | A | Space or Enter | H |
+| Use, release, back | B | E or Backspace | Y |
+| Strike, pound in air | X | F | U |
+| Tuck, brace | Y | Shift | O |
+| Switch, hold for portraits | LB / RB | Q / R | N / M |
+| Ping or pin | LT | G | P |
+| Overview | View | Tab | [ |
+| Pause | Menu | Esc | ] |
+
+**The lowest-numbered player** leads shared menus and advances speech with A or B. Any player can pause, join, play, vote in Party Night and work on their own outfit. In the Players panel, guests can press Menu to leave.
+
+**To trade rocks**, hold a shoulder button to open the portraits and pick the other player’s rock. They can accept by picking yours. With Toggle Holds on, press ↑ and a shoulder button together to open portraits. Tapping a shoulder button switches to a free rock when one is available.
+
+**When naming a party or a rock**, type to replace the highlighted name or press Backspace to clear it. After you start typing, Backspace erases one letter. Confirm an empty field to keep the suggested name.
+
+**In the wardrobe**, use LT to save a favorite. Browse with left and right on Favorites, press A to preview, then choose Load and confirm. Keep is selected first. Y undoes a load or edit, including locked details. Press B when ready, then choose another rock to fit. The shoulders are a shortcut to available rocks. Your own rock stays yours. The lead player selects Done or presses Menu to save and return.
+
+Pause and press X for Pip’s illustrated guide. Options has remapping, assists, larger dialogue and hints, motion and flash settings, separate audio levels and a vibration switch. The two keyboard layouts share the first two controller seats. In windowed mode use Campaign → Manage to back up or import a file.
+
+![Four live views of the Midnight Local](site/scenes/junction.png)
+
+## Found a problem?
+
+[Report it here](https://github.com/someone-in-texas/Splitstone-for-TeleOS/issues). Include the game version, room or board, player count, controls and what happened. Reports are public. Keep names, saves and personal details out of your report and crop any screenshot to the game.
+
+## Development
+
+Use Node 24 or newer and npm. From this directory run `npm ci` once. `npm run check` checks types, `npm test` runs the simulation and rendering tests, and `npm run build` bundles the game. `npm run package` checks, builds, redraws the artwork, tests and writes three verified ZIPs and SHA-256 checksums into `release/` using Python 3.9+. The playable ZIP contains only the manifest, cover and self-contained site. Unzip before opening.
+
+See [verification and playthroughs](docs/TESTING.md), [source guide, art and music recipes](docs/MAKING.md), [science notes](docs/SCIENCE.md) and [the 27-track album](docs/music/Splitstone.m3u8).
