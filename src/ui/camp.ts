@@ -84,8 +84,7 @@ export class Camp {
     if (f.press & K.b) {
       if (this.page === 'music') a.cue = 'camp'
       if (this.page === 'camp') {
-        a.exit()
-        a.library.open(a)
+        a.exit(true)
       } else this.page = 'camp'
       a.ui('back')
       return

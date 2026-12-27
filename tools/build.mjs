@@ -1,6 +1,7 @@
 import { build } from 'esbuild'
 import { mkdir } from 'node:fs/promises'
 await mkdir('site', { recursive: true })
+await import('./save-schema.mjs')
 await build({
   entryPoints: ['src/main.ts'],
   outfile: 'site/splitstone.js',

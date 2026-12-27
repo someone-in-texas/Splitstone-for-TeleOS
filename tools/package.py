@@ -66,6 +66,8 @@ def cartridge(version):
     m = ET.parse(manifest).getroot()
     require(m.tag == "cartridge" and m.attrib == {"schema": "1", "id": "games.splitstone"}, "Wrong ID")
     require(m.findtext("title") == "Splitstone" and m.findtext("version") == version, "Version mismatch")
+    require([node.text for node in m.findall("updatePolicy")] == ["version"],
+            "Keep version notifications for playable updates")
     require(len(m.findall("repository")) == 1 and m.findtext("repository") == repository,
             "Unexpected cartridge update source")
     require(m.findtext("genre") and m.findtext("description") and m.findtext("controls"), "Incomplete metadata")
@@ -73,6 +75,8 @@ def cartridge(version):
     for tag, fields in {
         "players": {"min": "1", "max": "4"},
         "input": {"gamepads": "standard"},
+        "portableSaves": {"api": "1", "model": "independent", "slots": "6",
+                          "schema": "1", "validator": "campaign-v1.json"},
         "runtime": {"type": "web", "root": "site", "entry": "index.html",
                     "network": "offline", "suspension": "managed"},
         "developerLog": {"src": "developer-log.html"},
@@ -91,7 +95,10 @@ def cartridge(version):
     require(b"sourceMappingURL=" not in bundle.read_bytes(), "Remove development maps")
     names = Assets(log).names
     require("scenes/junction.png" in names and len(names) == len(set(names)), "Check developer log gallery")
-    game = [entry, log, bundle]
+    validator = safe(site / "campaign-v1.json")
+    require(validator.stat().st_size <= 128*1024 and json.loads(validator.read_bytes()).get("type") == "object",
+            "Invalid campaign validator")
+    game = [entry, log, bundle, validator]
     for name in names:
         require(re.fullmatch(r"scenes/[a-z0-9-]+\.png", name), f"Unexpected scene {name}")
         w, h = dimensions(site / name)

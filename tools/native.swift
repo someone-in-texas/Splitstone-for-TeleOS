@@ -23,6 +23,7 @@ import WebKit
               for (const e of ['teleos:close','teleos:resume','teleos:suspend','pagehide']) {
                 window.addEventListener(e, () => events.push(e))
               }
+              window.hasFrame = () => queue.size > 0
               window.displayTicks = n => {
                 while(n>0){
                   const step=Math.min(n,4)
@@ -108,6 +109,13 @@ func require(_ yes: Bool, _ text: String) throws {
         }
         throw CartridgeError("Waiting on \(description) \(errors)")
     }
+    func waitForPage(_ v:WKWebView, _ expression:String) async throws {
+        for _ in 0..<500 {
+            if try await js(v, expression) as? Bool == true { return }
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        throw CartridgeError("Timed out waiting for " + expression)
+    }
     func tick(_ s:GameSession, _ masks:[Int], _ n:Int) async throws {
         s.input(frames(masks))
         let issues = try await js(s.view, "displayTicks(\(n))")
@@ -121,7 +129,19 @@ func require(_ yes: Bool, _ text: String) throws {
         try png.write(to:out.appendingPathComponent(tag+".png"))
     }
     func save(_ s:GameSession,_ key:String,_ name:String) async throws {
-        guard let json = try await js(s.view,"localStorage.getItem('\(key)')") as? String else {
+        #if TELEOS_SAVES
+        // Use the public read API. The campaign decoder turns numeric dialogue
+        // roles back into seat numbers when a portable payload is loaded.
+        let value = try await s.view.callAsyncJavaScript("""
+            const record = (await TeleOS.saves.read(1)).entry
+            if (!record || record.schema !== 1 || localStorage.getItem(key) !== null) return null
+            return JSON.stringify(record.payload, (k, v) =>
+                k === 'role' && typeof v === 'string' && /^[0-3]$/.test(v) ? Number(v) : v)
+            """, arguments:["key":key], in:nil, contentWorld:.page)
+        #else
+        let value = try await js(s.view,"localStorage.getItem('\(key)')")
+        #endif
+        guard let json = value as? String else {
             throw CartridgeError("Missing \(name) checkpoint")
         }
         try Data(json.utf8).write(to:out.appendingPathComponent(name+".json"))
@@ -154,7 +174,15 @@ func require(_ yes: Bool, _ text: String) throws {
                     game.icon != nil && game.managed && !game.allowHTTPS && game.logURL != nil, "Manifest fields")
         print("PASS CartridgeKit",game.startURL,game.version ?? "?", game.updated ?? "?")
         let store = WKWebsiteDataStore.nonPersistent()
+        #if TELEOS_SAVES
+        let folder = out.appendingPathComponent("pilot-" + UUID().uuidString, isDirectory:true)
+        try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:false)
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let s = try GameSession(game:game,frames:frames(none),immersive:false,store:store,
+                                profile:SaveProfile(root:folder))
+        #else
         let s = try GameSession(game:game,frames:frames(none),immersive:false,store:store)
+        #endif
         s.showHome = { [weak self] players in self?.controllers=players }
         s.failed = { [weak self] message in self?.errors.append(message) }
         s.playRumble = { [weak self] _,_,effect,complete in
@@ -166,6 +194,7 @@ func require(_ yes: Bool, _ text: String) throws {
         window.orderBack(nil)
         s.load()
         try await wait("session navigation"){ s.ready }
+        try await waitForPage(s.view,"window.hasFrame()")
         try await check(s.view,"location.protocol==='teleos:' && TeleOS.maxPlayers===4 && localStorage.length===0")
         try await tick(s,none,1)
         try await shot(s,"title")
@@ -183,12 +212,12 @@ func require(_ yes: Bool, _ text: String) throws {
             }
             if chunk.name=="junction" {
                 s.suspend()
-                try await check(s.view,"TeleOS.suspended && events.includes('teleos:suspend')")
-                try await save(s,tape.slot,"braced")
+                try await waitForPage(s.view,"TeleOS.suspended && events.includes('teleos:suspend')")
                 try await readLog(game)
                 let held = [16|32|512|4096,32,16,0]
                 s.resume(frames:frames(held))
-                try await check(s.view,"!TeleOS.suspended && events.includes('teleos:resume')")
+                try await waitForPage(s.view,"!TeleOS.suspended && events.includes('teleos:resume')")
+                try await save(s,tape.slot,"braced")
                 try await tick(s,held,1)
                 try await tick(s,none,5)
                 try await shot(s,"resumed")

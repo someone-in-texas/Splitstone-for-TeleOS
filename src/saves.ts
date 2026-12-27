@@ -1,3 +1,4 @@
+import type { Managed } from './managed.ts'
 import { railway } from './play/courses.ts'
 import { validBubble } from './play/story.ts'
 import { album, validAlbum } from './club/album.ts'
@@ -219,6 +220,7 @@ export function freezeRoom(w: World) {
 }
 export class Files {
   io: StorageLike
+  managed?: Managed
   private warning = ''
   // Keep the exact source that the player saw at selection time. In a
   // normal browser another window can change a slot while it is open.
@@ -243,6 +245,13 @@ export class Files {
   }
   constructor(io: StorageLike) {
     this.io = io
+    if ('flush' in io) this.managed = io as Managed
+  }
+  async eraseManaged(index: number) {
+    if (!this.managed || !(await this.managed.erase(index))) return false
+    this.pending.delete(index)
+    this.seen.delete(index)
+    return true
   }
   read(key: string) {
     try {
@@ -326,7 +335,7 @@ export class Files {
     return true
   }
   erase(i: number) {
-    if (!integer(i, 5)) return false
+    if (this.managed || !integer(i, 5)) return false
     const key = campaignKey(i),
       memory = this.pending.get(i)
     try {

@@ -68,6 +68,7 @@ const second: Record<string, number> = {
   BracketRight: 4096,
 }
 export interface Input {
+  keyboardConfirm?: boolean
   held: number
   press: number
   lift: number
@@ -167,6 +168,7 @@ export class Devices {
   private last = four(() => 0)
   private ignore = four(() => buttons)
   private pending = four(() => 0)
+  private keyboardConfirm = four(() => false)
   private released = four(() => 0)
   private keyTap = [0, 0]
   private padDirection = four(() => 0)
@@ -193,6 +195,7 @@ export class Devices {
   }
   gate(clear = false) {
     this.pending.fill(0)
+    this.keyboardConfirm.fill(false)
     this.released.fill(0)
     this.keyTap.fill(0)
     this.ignore = this.last.map((v, i) => (clear ? buttons : v | this.ignore[i]))
@@ -243,6 +246,7 @@ export class Devices {
       let held = k.held | p.held
       this.ignore[i] &= held
       held &= ~this.ignore[i]
+      if (held & ~this.last[i] & K.a) this.keyboardConfirm[i] = !!(k.held & K.a) && !(p.held & K.a)
       this.pending[i] |= held & ~this.last[i]
       this.released[i] |= this.last[i] & ~held
       this.last[i] = held
@@ -264,6 +268,8 @@ export class Devices {
         x: held & 3 ? this.axes[i][0] : 0,
         y: held & 12 ? this.axes[i][1] : 0,
       }
+      if (f.press & K.a) Object.assign(f, { keyboardConfirm: this.keyboardConfirm[i] })
+      this.keyboardConfirm[i] = false
       this.pending[i] = 0
       this.released[i] = tap
       return f

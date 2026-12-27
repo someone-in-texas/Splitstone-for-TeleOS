@@ -267,16 +267,42 @@ export class App {
     if (this.mode === 'closet') return this.closet.type(this, v)
     return false
   }
-  exit() {
+  saving = false
+  afterSave(index: number, success: () => void, failure: () => void) {
+    const managed = this.files.managed
+    if (!managed) return success()
+    this.saving = true
+    void managed.flush(index).then((ok) => {
+      this.saving = false
+      this.gated = true
+      if (ok && !this.files.load(index).volatile) success()
+      else failure()
+    })
+  }
+  exit(showFiles = false) {
     this.save()
+    if (!this.journey) return this.leave(showFiles)
+    this.afterSave(
+      this.journey.slot,
+      () => this.leave(showFiles),
+      () => {
+        // Keep a failed snapshot available for a windowed emergency export.
+        this.leave(true)
+        this.library.problem = 'In memory only. Export before closing.'
+      },
+    )
+  }
+  private leave(showFiles: boolean) {
     this.journey = undefined
     this.run = undefined
     this.enter('home')
     this.party = this.files.presets().party
     this.cue = 'title'
     this.crew.overview = false
+    if (showFiles) this.library.open(this)
   }
   tick(pads: Input[]) {
+    if (this.saving || this.files.managed?.waiting) return
     this.frames++
     const { crew, run } = this
     if (this.mode === 'lost') {

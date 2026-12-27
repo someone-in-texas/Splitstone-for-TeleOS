@@ -59,7 +59,14 @@ export class Library {
     })
     for (const [id, label] of this.targets) {
       document.getElementById(id)!.addEventListener('click', () => {
-        if (app.mode !== 'files' || this.mode !== 'manage' || !windowed()) return
+        if (
+          app.saving ||
+          this.files.managed?.waiting ||
+          app.mode !== 'files' ||
+          this.mode !== 'manage' ||
+          !windowed()
+        )
+          return
         const row = this.options().indexOf(label)
         if (row === -1) return
         this.choice = row
@@ -114,7 +121,8 @@ export class Library {
       this.problem = 'Invalid Splitstone file. No changes made.'
       return false
     }
-    if (!windowed()) return false
+    if (!windowed() || (this.files.managed && (this.rows[this.slot]?.data || this.rows[this.slot]?.damaged)))
+      return false
     this.incoming = v
     this.problem = ''
     this.mode = 'preview'
@@ -131,6 +139,9 @@ export class Library {
   }
   options() {
     const row = this.rows[this.slot]
+    if (this.files.managed && row.damaged) return ['Protected in Save Data']
+    if (this.files.managed && row.data)
+      return ['Continue', 'Camp and route map', 'Rename', 'Export', 'Erase file']
     return row.data
       ? ['Continue', 'Camp and route map', 'Rename', 'Export', 'Import here', 'Erase file']
       : row.damaged
@@ -138,6 +149,7 @@ export class Library {
         : ['New campaign', 'Import here']
   }
   export(f: Journey) {
+    if (!windowed()) return
     try {
       const a = document.getElementById('download') as HTMLAnchorElement
       const url = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/json' }))
@@ -152,6 +164,21 @@ export class Library {
   handle(app: App, f: Input) {
     const m = move(f),
       data = this.rows[this.slot].data
+    const desktop = () => {
+      if (
+        windowed() &&
+        (f.keyboardConfirm ||
+          (f.keyboardConfirm === undefined && !this.files.managed && !globalThis.window?.TeleOS))
+      )
+        return true
+      this.problem = 'Use a keyboard or mouse in a window.'
+      return false
+    }
+    const failed = () => {
+      this.mode = 'grid'
+      this.rows = this.files.readAll()
+      this.problem = 'Could not confirm the save. Export before closing.'
+    }
     if (f.press) this.problem = ''
     if (m) app.ui('move')
     if (this.mode === 'name') {
@@ -164,13 +191,16 @@ export class Library {
       }
       const v = data ? { ...data, name: reply } : journey(reply, app.party)
       if (this.files.store(this.slot, v, !data, !data) || (!data && this.files.load(this.slot).volatile)) {
-        this.rows[this.slot] = this.files.load(this.slot)
-        if (!data) {
-          app.choose(this.slot, v, true)
-          return
-        }
         this.mode = 'grid'
-        app.ui('yes')
+        app.afterSave(
+          this.slot,
+          () => {
+            this.rows[this.slot] = this.files.load(this.slot)
+            if (!data) app.choose(this.slot, v, true)
+            else app.ui('yes')
+          },
+          failed,
+        )
       } else {
         this.mode = 'grid'
         this.problem = this.files.message
@@ -213,6 +243,9 @@ export class Library {
       }
       if (data && (opt === 'Continue' || opt === 'Camp and route map'))
         app.choose(this.slot, data, false, opt !== 'Continue')
+      if (['Erase file', 'Export', 'Import here'].includes(opt) && !desktop()) return
+      if (opt === 'Protected in Save Data')
+        this.problem = 'This file is protected. Check Settings → Save Data.'
       if (opt === 'Erase file') {
         this.mode = 'erase'
         this.choice = 0
@@ -231,9 +264,21 @@ export class Library {
       this.mode = 'grid'
       return
     }
-    if (this.mode === 'erase') {
+    if (!desktop()) return
+    if (this.mode === 'erase' && !this.files.managed) {
       this.mode = 'eraseAgain'
       this.choice = 0
+      return
+    }
+    if (this.mode === 'erase' && this.files.managed) {
+      app.saving = true
+      void this.files.eraseManaged(this.slot).then((ok) => {
+        app.saving = false
+        app.gated = true
+        this.mode = 'grid'
+        this.rows = this.files.readAll()
+        if (!ok) this.problem = 'Removal cancelled or unavailable.'
+      })
       return
     }
     if (this.mode === 'eraseAgain') {
@@ -243,6 +288,7 @@ export class Library {
         this.problem = 'Windowed mode required.'
         return
       }
+      if (this.files.managed && (data || this.rows[this.slot].damaged)) return
       if (!this.files.store(this.slot, this.incoming)) {
         this.problem = this.files.message
         this.rows = this.files.readAll()
@@ -251,8 +297,14 @@ export class Library {
       }
       this.incoming = undefined
     }
-    this.rows = this.files.readAll()
     this.mode = 'grid'
-    app.ui('select')
+    app.afterSave(
+      this.slot,
+      () => {
+        this.rows = this.files.readAll()
+        app.ui('select')
+      },
+      failed,
+    )
   }
 }

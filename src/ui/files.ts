@@ -123,12 +123,14 @@ export function drawFiles(d: Ink, a: App) {
         s,
         i === lib.choice,
         1.5,
-        !windowed() && ['Export', 'Import here'].includes(s),
+        !windowed() && ['Export', 'Import here', 'Erase file'].includes(s),
       ),
     )
-    const msg = windowed()
-      ? 'Click Import here or Export to transfer a local JSON file. Preview before replacing.'
-      : 'Return to a window to import or export. Ordinary saves still work here.'
+    const msg = a.files.managed
+      ? 'Use Settings / Save Data. Import old JSON into an empty file with a keyboard or mouse.'
+      : windowed()
+        ? 'Click Import here or Export to transfer a local JSON file. Preview before replacing.'
+        : 'Return to a window to import or export. Ordinary saves still work here.'
     block(d, msg, 81, 226, 193, PALE)
     footer(d, key('{a} Choose    {b} Back'))
   } else {
@@ -147,8 +149,12 @@ export function drawFiles(d: Ink, a: App) {
       text(d, '→', 320, 134, GOLD, 3, 'center')
     } else card(d, 226, 80, id, lib.rows[id].data, true, t, lib.rows[id].damaged)
     const msg = preview
-      ? 'The incoming party will replace the current file.'
-      : 'The campaign and its backup will be removed.'
+      ? a.files.managed
+        ? 'Add the incoming party to this empty file?'
+        : 'The incoming party will replace the current file.'
+      : a.files.managed
+        ? 'Remove this campaign from play? A copy stays in Save History.'
+        : 'The campaign and its backup will be removed.'
     text(d, msg, 320, 225, IVORY, 1.5, 'center')
     button(d, 117, 263, 190, 34, 'Keep current', lib.choice === 0)
     button(
