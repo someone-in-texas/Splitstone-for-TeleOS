@@ -4,7 +4,7 @@
 
 Four rocks miss their friend. A very small railway goes a very long way.
 
-**[Download the game for offline play](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.0/Splitstone-1.3.0.zip)** · [Soundtrack](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.0/Splitstone-1.3.0-Soundtrack.zip) · [Release notes and checksums](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/tag/v1.3.0)
+**[Download the game for offline play](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.1/Splitstone-1.3.1.zip)** · [Soundtrack](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.1/Splitstone-1.3.1-Soundtrack.zip) · [Release notes and checksums](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/tag/v1.3.1)
 
 Splitstone is a puzzle platformer for **one to four players** on the same screen. Hold down a piston to lift a bridge on a friend's side of the mountain. Playing alone? Leave one rock on the piston, switch to another and cross the bridge yourself.
 
@@ -13,7 +13,7 @@ Splitstone is a puzzle platformer for **one to four players** on the same screen
 - **[TeleOS for Mac](https://github.com/someone-in-texas/TeleOS-for-Mac)** — In windowed mode choose **Add Game → From GitHub**. Paste `https://github.com/someone-in-texas/Splitstone-for-TeleOS`, review the source and install. For a downloaded copy, unzip it and use **Choose Local** to select `cartridge.xml`.
 - **Desktop browser** — Unzip the game and open `site/index.html` in a recent browser. Keep the folder together. Press Enter to start and enable sound.
 - **Coming back** — Open the same campaign slot. In a browser or an older console, keep the same browser profile and address. **Campaign → Manage** can save a local JSON copy.
-- **Universal Saves** — On a compatible TeleOS console, review the six files the first time you play. The game prefers a valid campaign, then its last good backup. Cancel keeps the old store active. After adoption the old copies stay in place and stop updating. Close the game and use **Settings → Save Data** to transfer a campaign. Your party, route, room, progress and Puzzle Club cards travel together. Arcade scores, wardrobe presets and preferences stay on the device.
+- **Universal Saves** — In TeleOS 3.0.2, open the game in a window to review any older campaigns. Check the source and destination. Later changes to the originals can go into Save History without replacing your current party. The game prefers a valid campaign, then its last good backup. Cancel keeps the old store active. After adoption the old copies stay in place and stop updating. Close the game and use **Settings → Save Data** to transfer a campaign. Your party, route, room, progress and Puzzle Club cards travel together. Arcade scores, wardrobe presets and preferences stay on the device.
 - **Recovery** — In a window use a keyboard or mouse to export a JSON copy or import old JSON into an empty campaign file. Export in-memory progress before closing if a save fails. Managed removal needs a separate TeleOS confirmation and keeps a copy in Save History. A controller can inspect the files.
 
 The game runs from disk. No build, account or network connection is needed to play. The [illustrated developer log](site/developer-log.html) opens locally and hides puzzle solutions until you ask.

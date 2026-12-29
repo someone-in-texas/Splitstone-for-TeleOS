@@ -1,8 +1,10 @@
-# Verifying Splitstone 1.3.0
+# Verifying Splitstone 1.3.1
 
-For a TeleOS update, start with a disposable 1.2.0 installation. Confirm that 1.3.0 is offered once, and that a later README edit at 1.3.0 leaves the console up to date. Reopen the same six campaign slots and check the saved route, party, XP and Puzzle Club on both devices. Check cancellation before replacing a file.
+For a TeleOS update, start with a disposable 1.3.0 installation. Confirm that 1.3.1 is offered once, and that a later README edit at 1.3.1 leaves the console up to date. Reopen the same six campaign slots and check the saved route, party, XP and Puzzle Club on both devices. Check cancellation before replacing a file.
 
 This project runs directly from disk. Tests use disposable files, browser profiles and generated controller input. They never need a player’s saved adventures.
+
+On TeleOS 3.0.2, check each slot with an old campaign, a damaged primary and a valid last good copy. Check the proposed slot before continuing. Repeat after an interruption. A newer curve in either copy should protect the slot. Change one original after adoption and confirm the new copy goes to pinned History. Remove a managed file and verify that reopening the game leaves it empty.
 
 ## Reproduce the release
 
