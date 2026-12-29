@@ -98,7 +98,16 @@ def cartridge(version):
     validator = safe(site / "campaign-v1.json")
     require(validator.stat().st_size <= 128*1024 and json.loads(validator.read_bytes()).get("type") == "object",
             "Invalid campaign validator")
-    game = [entry, log, bundle, validator]
+    migration = safe(site / "teleos-save-migration.json")
+    require(migration.stat().st_size <= 32768, "Oversized save migration")
+    declaration = json.loads(migration.read_bytes())
+    require(declaration["version"] == 1 and len(declaration["slots"]) == 6, "Check all six campaigns")
+    for slot, row in enumerate(declaration["slots"], 1):
+        key = f"splitstone.campaign.v2.{slot}"
+        require(row["slot"] == slot and row["keys"] == [key, key + ".good"] and
+                row["versions"] == {"version": 2, "curve": 2} and row["maxBytes"] == 510000,
+                f"Check campaign {slot} and its last good copy")
+    game = [entry, log, bundle, validator, migration]
     for name in names:
         require(re.fullmatch(r"scenes/[a-z0-9-]+\.png", name), f"Unexpected scene {name}")
         w, h = dimensions(site / name)

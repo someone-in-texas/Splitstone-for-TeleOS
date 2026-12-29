@@ -1,0 +1,8 @@
+{"version": 1, "slots": [
+  {"slot": 1, "keys": ["splitstone.campaign.v2.1", "splitstone.campaign.v2.1.good"], "labels": ["Campaign", "Last good copy"], "maxBytes": 510000, "versions": {"version": 2, "curve": 2}},
+  {"slot": 2, "keys": ["splitstone.campaign.v2.2", "splitstone.campaign.v2.2.good"], "labels": ["Campaign", "Last good copy"], "maxBytes": 510000, "versions": {"version": 2, "curve": 2}},
+  {"slot": 3, "keys": ["splitstone.campaign.v2.3", "splitstone.campaign.v2.3.good"], "labels": ["Campaign", "Last good copy"], "maxBytes": 510000, "versions": {"version": 2, "curve": 2}},
+  {"slot": 4, "keys": ["splitstone.campaign.v2.4", "splitstone.campaign.v2.4.good"], "labels": ["Campaign", "Last good copy"], "maxBytes": 510000, "versions": {"version": 2, "curve": 2}},
+  {"slot": 5, "keys": ["splitstone.campaign.v2.5", "splitstone.campaign.v2.5.good"], "labels": ["Campaign", "Last good copy"], "maxBytes": 510000, "versions": {"version": 2, "curve": 2}},
+  {"slot": 6, "keys": ["splitstone.campaign.v2.6", "splitstone.campaign.v2.6.good"], "labels": ["Campaign", "Last good copy"], "maxBytes": 510000, "versions": {"version": 2, "curve": 2}}
+]}
