@@ -2,7 +2,7 @@ import { ABC, arrows, move, match, reflected, solve, type Plan, type State } fro
 import { sets, plans, families, planId } from './plans.ts'
 import { card, compact, rewind, finish, playHistory, type Album, type Card } from './album.ts'
 import { K, type Input } from '../input.ts'
-import { move as axis, horizontal, vertical } from '../ui/panels.ts'
+import { move as axis, horizontal, vertical, moveGrid } from '../ui/panels.ts'
 import { four, wrap } from '../util.ts'
 import type { App } from '../app.ts'
 
@@ -234,7 +234,7 @@ export class Table {
       this.hint = -1
       switch (p.kind) {
         case 'locks':
-          this.cursor[seat] = wrap((prev % 3) + x, 3) + 3 * wrap(Math.floor(prev / 3) + y, 3)
+          this.cursor[seat] = moveGrid(prev, f, 3, 3)
           break
         case 'organ':
           this.cursor[seat] = wrap(prev + d, p.pegs)
@@ -337,9 +337,13 @@ export class Table {
       return
     }
     if (this.mode === 'restart') {
-      if (m) this.row = 1 - this.row
+      if (m && !(k & K.b)) {
+        this.row = 1 - this.row
+        a.ui('move')
+        return
+      }
       if (k & (K.b | K.a)) {
-        if (k & K.a && this.row) {
+        if (!(k & K.b) && this.row) {
           rewind(this.active)
           this.start(a)
         } else {
@@ -360,6 +364,7 @@ export class Table {
       if (m) {
         this.row = wrap(this.row + m, list.length)
         a.ui('move')
+        return
       }
       if (k & K.a)
         switch (list[this.row]) {

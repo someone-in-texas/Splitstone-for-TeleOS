@@ -5,14 +5,14 @@ import type { Court } from './moon.ts'
 import { ledger } from './dash.ts'
 import { scores } from './moon.ts'
 import { tripInfo, tripRoom, trips, type Outing } from './trips.ts'
-import { K, type Input } from '../input.ts'
+import { K, menuDirection, type Input } from '../input.ts'
 import { four, pick, seq, wrap } from '../util.ts'
 import { categories, preset, sets, type Look } from '../looks.ts'
 import { coreHats } from '../collection.ts'
 import { Run } from '../play/run.ts'
 import { arcState, board, bankResult, defaultBook, twists, unlocked, type Book, type Round } from './rules.ts'
 import type { App } from '../app.ts'
-import { horizontal, vertical, move } from '../ui/panels.ts'
+import { horizontal, vertical, move, moveGrid } from '../ui/panels.ts'
 type Costume = { name: string; look: Look }
 const same = (a: Look, b: Look) => categories.every((k) => a[k] === b[k])
 function shuffled(boards: number[]) {
@@ -363,12 +363,22 @@ export class ArcadeHub {
       if (this.playlist === 'party') {
         for (const i of crew.people) {
           const k = pads[i].press
+          const direction = menuDirection(pads[i])
           if (k & K.menu && crew.count > 1) {
             this.votes[i] = -1
             crew.leave(i)
             app.ui('back')
-          } else if (k & 15) {
-            this.votes[i] = k & K.down ? -1 : k & K.up ? 2 : k & K.left ? 0 : this.offers.length === 2 ? 1 : 2
+          } else if (direction) {
+            this.votes[i] =
+              direction === K.down
+                ? -1
+                : direction === K.up
+                  ? 2
+                  : direction === K.left
+                    ? 0
+                    : this.offers.length === 2
+                      ? 1
+                      : 2
             app.ui('move')
           }
         }
@@ -430,7 +440,7 @@ export class ArcadeHub {
     }
     if (this.mode === 'picker') {
       if (m) {
-        this.board = wrap(Math.floor(this.board / 3) + x, 3) * 3 + wrap((this.board % 3) + y, 3)
+        this.board = moveGrid(this.board, f, 3, 3, 'columns')
         app.ui('move')
       }
       if (f.press & (K.prev | K.next)) {

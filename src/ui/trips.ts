@@ -39,9 +39,13 @@ export function tripStamp(d: Ink, app: App, t: number) {
     for (let i = 0; i < 4; i++) gem(d, 32 + i * 34, 104, 15, 48 + Math.sin(t * 0.1 + i) * 20, colors[i])
   if (id === 4) for (let i = 0; i < 3; i++) crate(d, 54 + i * 32, 91 - (i % 2) * 27)
   d.end()
-  d.save(515, 165, 1.15)
-  for (let i = 3; i >= 0; i--)
-    rock(d, app.party[i].look, 26 * (i % 2), -(i > 1 ? 32 : 0), t + i * 13, 'wave', -1, 0.91, true)
+  d.save(501, 171)
+  for (let i = 3; i >= 0; i--) {
+    const x = 43 * (i % 2),
+      y = i > 1 ? -45 : 0
+    d.oval(x, y, 18, 3, NIGHT)
+    rock(d, app.party[i].look, x, y, t + i * 13, 'wave', -1, 0.78, true)
+  }
   d.end()
   for (let i = 0; i < 30; i++) {
     d.r(310 + i * 10, 78, 4, 2, IVORY)

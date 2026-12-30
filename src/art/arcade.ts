@@ -3,12 +3,30 @@ import { text, fit, plate, label, width } from './type.ts'
 import { headroom } from './rock.ts'
 import { cart, rail } from './river.ts'
 import { lamp } from './scenery.ts'
-import { carts, routes, belt, needsChute } from '../arcade/delivery.ts'
+import { carts, routes, belt, held, needsChute } from '../arcade/delivery.ts'
 import { quantity, Rule, marquee, nextMedal } from '../arcade/rules.ts'
 import { wrap, clamp, duration } from '../util.ts'
 import type { Run } from '../play/run.ts'
-
 import type { Body } from '../play/world.ts'
+
+// Follow the live hand, including the exact frame of a catch. Use the
+// other hand near a wall or a teammate. Leave both faces clear if boxed in.
+export function carrySpot(g: Run, r: Body, nests: number[] = []) {
+  const y = r.y - 14
+  const clear = (x: number) =>
+    x >= 13 &&
+    x <= g.def.length - 13 &&
+    !g.w.rocks.some((other) => {
+      if (other === r || other.lane !== r.lane || Math.abs(other.y - r.y) > 33) return false
+      const gap = g.arc && held(g, other) ? 49 : 31
+      return Math.abs(other.x - x) < gap
+    })
+  const hands = [r.x + 28 * r.face, r.x - 28 * r.face].filter(clear)
+  const x = hands.find((x) => !nests.some((n) => Math.abs(n - x) < 34)) ?? hands[0]
+  if (x !== undefined) return { x, y }
+  return { x: r.x, y: r.y - Math.max(50, headroom(g.party[r.id].look) + 16) }
+}
+
 export function geode(d: Ink, x: number, y: number, c: number, t: number, light = true) {
   d.save(x, y)
   const col = colors[c]
@@ -66,22 +84,20 @@ export function deliveryFront(d: Ink, g: Run, lane: number, t: number) {
   const a = g.arc!
   for (const p of a.loads) {
     if (p.lane !== lane) continue
-    let y = p.y
+    let { x, y } = p.held >= 0 ? carrySpot(g, g.w.rocks[p.held]) : p
     if (p.pipe > 0) y = p.pipe > 22 ? 116 + (44 - p.pipe) : 49 + (22 - p.pipe) * 1.5
-    if (p.held >= 0) {
-      const r = g.w.rocks[p.held]
-      y = r.y - Math.max(50, headroom(g.party[r.id].look) + 13)
-    }
-    geode(d, p.x, y, p.color, t + p.id * 19)
-    if (p.bonus) gleam(d, p.x - 10, y - 9, 3, GOLD)
+    geode(d, x, y, p.color, t + p.id * 19)
+    if (p.bonus) gleam(d, x - 10, y - 9, 3, GOLD)
     if (needsChute(a, p)) {
-      d.oval(p.x + 11, y - 8, 6, 6, NIGHT)
-      text(d, '↓', p.x + 11, y - 12, GOLD, 1, 'center')
+      const leftHand = p.held >= 0 && x < g.w.rocks[p.held].x
+      const arrow = x > g.def.length - 19 || (leftHand && x >= 19) ? x - 11 : x + 11
+      d.oval(arrow, y - 8, 6, 6, NIGHT)
+      text(d, '↓', arrow, y - 12, GOLD, 1, 'center')
     }
-    if (p.parked) label(d, 'Hold', p.x, y - 20, MINT)
+    if (p.parked) label(d, 'Hold', x, y - 20, MINT)
   }
 }
-export function arcadeBar(d: Ink, g: Run, single: boolean, right: number) {
+export function arcadeBar(d: Ink, g: Run, single: boolean, right: number, notice = false) {
   const a = g.arc!,
     c = a.practice ? MINT : a.remaining < 600 ? ROSE : GOLD
   const time = a.practice ? 'Practice' : duration(Math.ceil(a.remaining / 60)),
@@ -103,9 +119,9 @@ export function arcadeBar(d: Ink, g: Run, single: boolean, right: number) {
   const target = next ? '→ ' + next.medal : a.practice ? 'Bronze ✓' : 'Gold ✓'
   const s = [time, a.score + ' pts', goal, chain, target].join('   ') + (bonus ? '   ★ 2x' : '')
   // Leave space on the right for a points popup and the two spare portraits.
-  const pair = g.crew.count === 2 && !g.crew.overview
-  const w = clamp(width(s) + 20, 209, single || pair ? 278 : 420)
-  const x = single ? 9 : pair ? 153 - w / 2 : 320 - w / 2,
+  const compact = notice || (g.crew.count === 2 && !g.crew.overview)
+  const w = clamp(width(s) + 20, 209, single || compact ? 278 : 420)
+  const x = single ? 9 : compact ? 153 - w / 2 : 320 - w / 2,
     y = single ? 9 : 169
   plate(d, x, y, w, 22, '#13162e', c)
   fit(d, s, x + w / 2, y + 6, w - 20, IVORY, 1, 'center')

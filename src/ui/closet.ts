@@ -4,7 +4,7 @@ import { NameBox } from './name.ts'
 import { joinPrompt, button, footer, ticket, backdrop, vertical, horizontal } from './panels.ts'
 import { text, plate, fit } from '../art/type.ts'
 
-import { rock, crown, type Pose } from '../art/rock.ts'
+import { rock, headroom, portraitScale, type Pose } from '../art/rock.ts'
 import {
   categories,
   parts,
@@ -356,9 +356,13 @@ export class Closet {
         d.save(4, 0)
         d.clip(0, 5, 303, 146)
         d.gradient(0, 5, 303, 147, ['#211b40', '#573768', '#e67a66'], 3)
+        // Follow high jumps inside the small card, below its fixed controls.
+        const lift = Math.max(0, 28 + headroom(p.look) * 1.06 - e.dummy.y)
+        d.save(0, lift)
         for (const s of slope) platform(d, s, 'river')
         for (const X of [16, 259, 269]) gem(d, X, X === 16 ? 105 : 131, 4, X % 2 ? 24 : 18, c, 3)
         rock(d, p.look, e.dummy.x, e.dummy.y, a.frames, pose(e.dummy), e.dummy.face, 1, a.opt.outlines)
+        d.end()
         fit(d, key('Test slope    {a} Jump    {roll} Roll    {b} Back'), 15, 15, 284, IVORY)
         d.end()
         d.end()
@@ -372,8 +376,7 @@ export class Closet {
       d.oval(59, 122, 30, 3, '#272344')
       const anim = poses[e.pose],
         dy = anim === 'jump' ? Math.abs(Math.sin(t * 0.068)) * 17 : 0
-      const height = -crown(p.look) + 6 + (p.look.hat ? 17 : 9)
-      const scale = Math.min(1.88, (anim === 'jump' ? 74 : 94) / height)
+      const scale = portraitScale(p.look, anim === 'jump' ? 72 : 94, 1.88)
       rock(d, p.look, 59, 121 - dy, t + id * 34, anim, 1, scale, a.opt.outlines)
       emblem(d, id, 19, 19, 5, c)
       fit(d, on ? 'P' + (owner + 1) + '  /  ' + p.name : p.name, 32, 15, 76, c, 1)
@@ -392,7 +395,7 @@ export class Closet {
         fit(d, 'Load favorite ' + (index + 1) + '?', 210, 15, 179, GOLD, 1.5, 'center')
         d.halo(210, 73, 53, c, 0.2)
         d.oval(210, 96, 30, 4, NIGHT)
-        const zoom = Math.min(1.52, 65 / (-crown(look) + (look.hat ? 23 : 15)))
+        const zoom = portraitScale(look, 65, 1.52)
         rock(d, look, 210, 96, t, 'idle', 1, zoom, a.opt.outlines)
         button(d, 121, 104, 85, 22, 'Keep', !load)
         button(d, 211, 104, 85, 22, 'Load', load)

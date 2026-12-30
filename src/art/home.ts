@@ -86,31 +86,36 @@ export function rideHome(d: Ink, g: Run) {
   rail(d, wrap(distance, 9) - 9, 169, 460)
   d.save(X, y)
   const owner = g.party.findIndex((p) => p.look.hat !== 0)
+  const scale = 0.72
+  d.save()
+  d.clip(-68, -100, 136, 73)
   for (let i = 0; i < 4; i++) {
     const wave = t > 390 + i * 9 && t < 445 + i * 17
     rock(
       d,
       g.party[i].look,
-      i * 25 - 50,
-      -20 + Math.sin(t * 0.17 + i),
+      i * 26 - 52,
+      -24 + Math.sin(t * 0.17 + i),
       t + i * 23,
       wave ? 'cheer' : 'idle',
       -1,
-      0.95,
+      scale,
       g.opt.outlines,
       i === owner && t >= 237,
     )
   }
-  const py = -23 - (still ? 0 : clamp(1 - ((t - 374) / 29) ** 2, 0, 1) * 16)
+  const py = -24 - (still ? 0 : clamp(1 - ((t - 374) / 29) ** 2, 0, 1) * 16)
   pip(d, 52, py, t, t >= 345 && t < 408 ? 'cheer' : 'idle', 1.15)
+  d.end()
   if (t >= 237) {
     const f = clamp((t - 237) / 137, 0, 1),
       k = Math.sin(Math.PI * f)
     if (owner >= 0) {
       const look = g.party[owner].look
-      const bx = lerp(owner * 25 - 50, 52, ease(f)) + 13 * k,
-        by = lerp(crown(look) - 24, py - 20, f) - k * (still ? 11 : 58)
-      d.save(bx, by, -1, 1)
+      const bx = lerp(owner * 26 - 52, 52, ease(f)) + 13 * k,
+        by = lerp(crown(look) * scale - 24, py - 20, f) - k * (still ? 11 : 58)
+      const size = lerp(scale, 1, f)
+      d.save(bx, by, -size, size)
       hat(d, look, Math.floor(t / 6) % 4)
       d.end()
     } else {

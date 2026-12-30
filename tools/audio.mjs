@@ -80,7 +80,7 @@ for (const engine of ['chromium', 'webkit']) {
       await volume('ArrowLeft', 8)
       await key('ArrowUp')
       await volume('ArrowRight', 7)
-      await commands('Backspace', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter')
+      await commands('Backspace', 'ArrowLeft', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter')
       await listen(700)
       const dressing = await listen(350)
       assert.ok(dressing.peak < 0.00001)

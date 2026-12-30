@@ -2,7 +2,7 @@ import type { App } from '../app.ts'
 import { accent, machine } from '../art/club.ts'
 import { Ink, IVORY, GOLD, ROSE, PALE, MINT, NIGHT, colors, gleam, emblem, gem } from '../art/ink.ts'
 import { text, block, plate, fit } from '../art/type.ts'
-import { pip, rock } from '../art/rock.ts'
+import { pip, portraitScale, rock } from '../art/rock.ts'
 import { ABC, arrows } from '../club/machines.ts'
 import { families, descriptions, sets, planId } from '../club/plans.ts'
 import { playHistory } from '../club/album.ts'
@@ -145,7 +145,7 @@ function desk(d: Ink, a: App, t: number) {
       t + i * 17,
       won ? 'cheer' : b.hold[i] >= 0 ? 'brace' : 'idle',
       1,
-      0.83,
+      portraitScale(body.look, 33, 0.83),
       a.opt.outlines,
     )
     fit(d, 'P' + (i + 1) + '  ' + body.name, X + 46, 284, 89, colors[id], 1)
@@ -215,7 +215,10 @@ function overlay(d: Ink, a: App, t: number) {
       const x = 186 + i * 67
       d.oval(x, 219, 20, 4, NIGHT)
       if (i === 2) pip(d, x, 219, t, 'cheer', 1.4)
-      else rock(d, a.party[i > 2 ? i - 1 : i].look, x, 219, t + i * 15, 'cheer', i > 2 ? -1 : 1, 1.35)
+      else {
+        const look = a.party[i > 2 ? i - 1 : i].look
+        rock(d, look, x, 219, t + i * 15, 'cheer', i > 2 ? -1 : 1, portraitScale(look, 62, 1.35))
+      }
     }
     for (const x of [151, 489]) {
       gem(d, x, 204, 7, 23, accent[b.family])

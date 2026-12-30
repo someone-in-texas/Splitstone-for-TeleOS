@@ -1,5 +1,9 @@
-import { type Input, K, blank } from '../input.ts'
+import { type Input, K, blank, menuDirection } from '../input.ts'
 import { four, wrap } from '../util.ts'
+
+function signalIndex(direction: number) {
+  return direction === K.left ? 1 : direction === K.up ? 2 : direction === K.right ? 3 : 0
+}
 
 export class Crew {
   // Controller slots and rock IDs are deliberately different domains.
@@ -105,7 +109,8 @@ export class Crew {
     for (const seat of this.people) {
       const f = pads[seat] || blank,
         old = initial[seat],
-        shoulder = K.prev | K.next
+        shoulder = K.prev | K.next,
+        direction = menuDirection(f)
       if (old !== this.seats[seat]) continue
       if (f.press & K.view && !viewed) {
         this.overview = !this.overview
@@ -126,12 +131,12 @@ export class Crew {
           this.symbol[seat] = 0
           // The toggle sends on press. Consume the rest of this trigger gesture.
           this.pingTime[seat] = f.held & K.ping ? -1 : 0
-        } else if (f.press & 15)
-          this.symbol[seat] = f.press & K.left ? 1 : f.press & K.up ? 2 : f.press & K.right ? 3 : 0
+        } else if (direction) this.symbol[seat] = signalIndex(direction)
         continue
       }
       if (this.picker[seat] >= 0) {
-        const step = f.press & (K.left | K.up | K.prev) ? -1 : f.press & (K.right | K.down | K.next) ? 1 : 0
+        const key = direction || f.press & shoulder
+        const step = key & (K.left | K.up | K.prev) ? -1 : key & (K.right | K.down | K.next) ? 1 : 0
         this.picker[seat] = wrap(this.picker[seat] + step, 4)
         if (f.press & (K.a | K.b) || (!toggle && f.lift & shoulder)) {
           const target = this.picker[seat]
@@ -172,8 +177,7 @@ export class Crew {
         if (!(f.held & K.ping)) this.pingTime[seat] = 0
       } else if (f.held & K.ping) {
         if (++this.pingTime[seat] >= 18) {
-          if (f.press & 15)
-            this.symbol[seat] = f.press & K.left ? 1 : f.press & K.up ? 2 : f.press & K.right ? 3 : 0
+          if (direction) this.symbol[seat] = signalIndex(direction)
           continue
         }
       }

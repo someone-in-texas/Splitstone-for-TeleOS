@@ -1,7 +1,7 @@
 import type { App } from '../app.ts'
 import { Ink, IVORY, GOLD, MINT, NIGHT, PALE, colors, emblem, gleam } from '../art/ink.ts'
 import { fit, text, block, plate } from '../art/type.ts'
-import { rock } from '../art/rock.ts'
+import { portraitScale, rock } from '../art/rock.ts'
 import { dashCard } from '../art/dash.ts'
 import { moonCard } from './lake.ts'
 import { signs } from './dash.ts'
@@ -149,7 +149,7 @@ export function celebrate(d: Ink, a: App, t: number, gold: boolean, cheers: stri
       t + i * 7,
       'cheer',
       i < 2 ? 1 : -1,
-      1.4,
+      portraitScale(a.party[i].look, 60, 1.4),
     )
     if (gold) gleam(d, x + 27, 80, 2 + Math.sin(t * 0.085 + i), GOLD)
     fit(d, cheers[i] || a.party[i].name, x, 122, 107, colors[i], 1, 'center')

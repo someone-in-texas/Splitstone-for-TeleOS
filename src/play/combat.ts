@@ -97,7 +97,11 @@ function press(g: Run) {
     e = w.enemy
   if (e.phase === 4) {
     if (e.timer > 42) {
-      if (e.hp === 0) g.solve('Stamped, sorted and slightly wrinkled!', 92)
+      if (e.hp === 0)
+        g.solve(
+          g.def.id === 'carbon.dies' ? 'Both dies out of action!' : 'Stamped, sorted and slightly wrinkled!',
+          92,
+        )
       else {
         e.phase = 0
         e.timer = 0
@@ -130,7 +134,9 @@ function press(g: Run) {
       g.say(
         g.def.id === 'carbon.dies'
           ? (e.hp === 1 ? 'Spring on the left!' : 'Spring on the right!') + '  Jump and pound it.'
-          : 'The brass spring is out!  {hit} Strike.',
+          : e.hp === 1
+            ? 'Last spring!  {hit} Strike.'
+            : 'The brass spring is out!  {hit} Strike.',
         134,
       )
       g.fx('tink', r, 4)

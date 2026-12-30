@@ -46,6 +46,9 @@ export function headroom(l: Look) {
   const crownSize = !l.hat ? 15 : [4, 6, 12, 14, 20, 21, 23, 24, 25, 26, 27, 28, 29].includes(l.hat) ? 23 : 20
   return crownSize - crown(l)
 }
+export function portraitScale(look: Look, height: number, scale = 1) {
+  return Math.min(scale, height / headroom(look))
+}
 function body(l: Look) {
   const key = [l.shape, l.mineral, l.base, l.vein, l.crystal, l.chip].join(',')
   const saved = bodies.get(key)

@@ -156,7 +156,7 @@ export const trail: Mechanism = {
         g.chat('invoice.list')
         w.flags.push('found.passenger')
       } else w.flags.push(def.scene === 'graphite' ? 'found.rubbing' : 'found.chute')
-      g.solve('Next stop, the freight line.', 74)
+      g.solve(def.stage === 3 ? 'List found!  Next stop, the freight line.' : 'Freight line ahead  →', 74)
     } else if (def.id === 'pipes.quarry' && near(r, fork[0], 46) && r.y < 87 && f.press & K.b) {
       g.chat('pipes.fork')
       g.solve('Tuning fork found!', 65)
@@ -224,7 +224,8 @@ export const pipes: Mechanism = {
       paired = twoBeds(g)
     if (!keyBed(g, r.lane)) {
       if (f.press & K.b && near(r, 437, 28) && r.y <= 86) {
-        if (w.on.slice(0, 3).every(Boolean)) g.solve('The organ draws breath!', 115)
+        if (w.on.slice(0, 3).every(Boolean))
+          g.solve(plain ? 'The organ draws breath!' : 'The hollow pipes sing!', 115)
         else g.say('Three pipes open the wheel.')
       }
       return
@@ -240,14 +241,27 @@ export const pipes: Mechanism = {
         w.step++
         g.dirty = true
       }
-      if (w.step === 3) g.say('The lower stairs are up!  {next} Change rock.')
+      if (w.step === 3)
+        g.say(
+          g.active().some((a) => a.lane === 1)
+            ? 'Stairs up! Turn the wheel downstairs.'
+            : 'The lower stairs are up!  {next} Change rock.',
+        )
       return
     }
     const notes = sequence(g)
     if (w.step >= notes.length) return
     if (activeBed(g) !== r.lane || i !== notes[w.step]) {
       g.fx('no', r)
-      g.say('A dull knock. Read the other wall.', 96)
+      g.say(
+        [
+          'A dull knock. Read the other wall.',
+          activeBed(g)
+            ? 'Try the lower keys. Look upstairs for the sign.'
+            : 'Try the upper keys. Look below for the sign.',
+        ],
+        96,
+      )
       return
     }
     w.step++
@@ -260,7 +274,18 @@ export const pipes: Mechanism = {
     if (w.step === notes.length) {
       if (paired) g.solve('Two halves of the same tune.', 155)
       else g.say('The steps are up.  Take the wheel below.')
-    } else if (paired) g.say('Answer from the other shaft!', 66)
+    } else if (paired) {
+      g.say(
+        [
+          'Lower keys, your turn!',
+          'Back to the upper keys!',
+          'Answer from below!',
+          'One more from upstairs!',
+          'Last note on the lower keys!',
+        ][w.step - 1],
+        66,
+      )
+    }
   },
 }
 export const chuteX = 221,
@@ -268,13 +293,17 @@ export const chuteX = 221,
 export const order = (g: Run) => (g.def.stage === 1 ? [1, 2] : g.def.stage === 3 ? [2, 0, 1] : [2, 1, 0, 2])
 export const deliveryTarget = (g: Run) => wrap((order(g)[g.w.parcel.delivered] || 0) + g.w.variant, 3)
 export const cargo: Mechanism = {
+  setup({ w }) {
+    // Leave the landing spot below the chute and the first nest visible.
+    w.rocks[3].x = w.rocks[3].lastX = 178
+  },
   ground(g, i) {
     return i ? [slab(0, g.def.length), slab(207, 293, 102, 'ledge')] : [slab(0, g.def.length)]
   },
   goal(g) {
     const q = g.w.parcel
     if (!q.t) return 'Match the request below   ' + q.delivered + '/' + order(g).length
-    if (q.holder === -1) return 'Catch the parcel below'
+    if (q.holder === -1) return g.def.stage === 1 ? 'Catch the seed below' : 'Catch the parcel below'
     return 'Take it to the ' + glyphNames[q.shape] + ' marker'
   },
   prompt(g, r) {
@@ -313,13 +342,19 @@ export const cargo: Mechanism = {
         w.on[i] = true
         if (q.delivered === order(g).length)
           g.solve(g.def.stage === 1 ? 'The ducks point downstream.' : 'The belt is clear!', 105)
-        else g.say('Another request!   Check the deck above.', 126)
+        else
+          g.say(
+            g.def.stage === 1
+              ? 'One hungry duck left!  Send another seed.'
+              : 'Next request   •   ' + glyphNames[deliveryTarget(g)] + ' from above',
+            126,
+          )
       } else if (f.press & K.b && q.shape === deliveryTarget(g)) {
-        g.say('The marker must match the parcel.')
+        g.say('Right shape!  Find the ' + glyphNames[q.shape] + ' marker.')
         return
       } else {
         g.fx('no', r)
-        g.say('Sent it back up. Try the lit symbol.')
+        g.say('Sent it back up.  Look for ' + glyphNames[deliveryTarget(g)] + '.')
       }
       q.holder = -1
       q.t = 0
@@ -345,7 +380,13 @@ export const cargo: Mechanism = {
       q.t = 1
       q.lane = 0
       g.fx('hit', r)
-      g.say('Down the chute!  {next} Switch rocks.', 98)
+      const item = glyphNames[q.shape] + (g.def.stage === 1 ? ' seed' : ' parcel')
+      g.say(
+        item +
+          ' on the way!  ' +
+          (g.active().some((a) => a.lane === 1) ? 'Catch below.' : '{next} Switch rocks.'),
+        98,
+      )
     }
   },
   tick(g) {

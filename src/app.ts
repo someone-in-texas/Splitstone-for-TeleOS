@@ -8,7 +8,7 @@ import { drawClub } from './ui/club.ts'
 import { flecks } from './collection.ts'
 import { tripTick } from './arcade/trips.ts'
 import { credits } from './art/home.ts'
-import { home, move, backdrop, button, joinPrompt } from './ui/panels.ts'
+import { home, mainButtons, move, backdrop, button, joinPrompt } from './ui/panels.ts'
 import { drawArcade } from './ui/arcade.ts'
 import { ArcadeHub, arcadeKey, readBook } from './arcade/hub.ts'
 import { Crew } from './play/crew.ts'
@@ -70,6 +70,7 @@ export class App {
   closet = new Closet()
   frames = 0
   index = 0
+  private homeIndex = 0
   run?: Run
   view = new GameView()
   audio: FX[] = []
@@ -119,8 +120,10 @@ export class App {
   }
   enter(mode: Mode) {
     this.guide.active = false
+    if (this.mode === 'home') this.homeIndex = this.index
+    if (mode === 'title') this.homeIndex = 0
     this.mode = mode
-    this.index = 0
+    this.index = mode === 'home' ? this.homeIndex : 0
     this.gated = true
     this.crew.cancel()
   }
@@ -157,6 +160,7 @@ export class App {
       undefined,
       j.route,
     ))
+    g.story = j.story
     g.railPass = { best: j.f.lamps[id] ?? 0, stars: sweeps(j.f.lamps) }
     if (!world && def.amber) g.w.coins = flecks(j.f, def)
     if (!world && def.bar && j.f.bars.includes(def.stage)) g.w.bar = true
@@ -321,16 +325,18 @@ export class App {
     }
     if (this.mode === 'home') {
       const seat = crew.first
-      const f = pads[seat]
-      if (f.press & 15) {
-        this.index = wrap(this.index + move(f), 4)
+      const f = pads[seat],
+        step = move(f)
+      if (step) {
+        this.index = wrap(this.index + step, mainButtons.length)
         this.ui('move')
       }
       if (f.press & K.b) {
         this.crew = new Crew()
         this.enter('title')
+        return
       }
-      if (f.press & K.a) {
+      if (!step && f.press & K.a) {
         this.crew = new Crew()
         this.crew.join(seat, 0)
         this.ui('select')
@@ -436,7 +442,8 @@ export class App {
         this.enter('play')
         return
       }
-      if (!(f.press & K.a)) return
+      // A newly highlighted reset or exit needs its own confirmation.
+      if (step || !(f.press & K.a)) return
       this.ui('select')
       switch (list[this.index]) {
         case 'Continue':
@@ -505,7 +512,7 @@ export class App {
       'Continue',
       ...(this.opt.hints && !this.run?.w.solved ? ['Ask for a clue'] : []),
       'Reset room',
-      'Earlier checkpoint',
+      ...(this.journey && this.journey.f.previous !== this.run?.def.id ? ['Earlier checkpoint'] : []),
       ...common,
       'Back to camp',
       'Save and quit',

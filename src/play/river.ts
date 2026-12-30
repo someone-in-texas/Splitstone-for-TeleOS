@@ -56,7 +56,12 @@ function latch(g: Run, r: Body) {
     g.dirty = true
     g.fx('job', r, 0, 1)
     g.particles(r, 'star', 7)
-    g.say('Piston braced  •  {next} Change rock', 155)
+    g.say(
+      g.active().some((a) => a.lane === 1)
+        ? 'Piston braced  •  Pull the pin below'
+        : 'Piston braced  •  {next} Change rock',
+      155,
+    )
   } else if (r.lane === 1 && near(r, lockPin(g))) {
     if (station(w, 0)) {
       g.solve('Wheel locked!  The ladder is down.')

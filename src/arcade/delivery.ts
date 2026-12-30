@@ -96,7 +96,14 @@ function load(g: Run, r: Body, p: Package, pressed: boolean) {
   g.particles(r, 'star', 10)
   if ((a.index === 1 || a.twist === Rule.shuffle) && a.progress % 3 === 0) {
     a.flipped = !a.flipped
-    g.say('Cart swap!  Check the flags.', 78)
+    g.say(
+      [
+        'Cart swap!  Check the flags.',
+        'New cart positions! Match the symbols.',
+        'Carts moved! Check your marker.',
+      ],
+      78,
+    )
   }
   if (!a.loads.length) a.wait = 14
 }

@@ -28,7 +28,47 @@ for (const engine of ['webkit', 'chromium']) {
     engine,
     async ({ page, tick, storage, pad, key, shot }) => {
       const checkpoint = async () => decode((await storage())[campaignKey(0)])
-      for (let i = 0; i < 5; i++) await pad(0)
+      for (let i = 0; i < 4; i++) await pad(0)
+      await tick(24)
+      // Observe the gold button in the shipped canvas. A slight wobble
+      // should not repeat Up. Two diagonals and D-pad Left bring us home.
+      const focus = await page.evaluate(() => {
+        const f = window.fixture
+        const c = document.querySelector('canvas').getContext('2d')
+        const move = (x, y, buttons = []) => {
+          f.axes[0] = [x, y, 0, 0]
+          f.buttons[0] = buttons
+          f.tick(1)
+          const selected = []
+          for (let i = 0; i < 6; i++) {
+            const u = 66 + 262 * Math.floor(i / 3),
+              v = 217 + 37 * (i % 3)
+            const [r, g, b] = c.getImageData(2 * u, 2 * v, 1, 1).data
+            if (r === 255 && g === 198 && b === 93) selected.push(i)
+          }
+          return selected
+        }
+        return [
+          move(0, 0),
+          move(0, -0.45),
+          move(0, -0.39),
+          move(0, -0.47),
+          move(0, 0),
+          move(0.82, -0.51),
+          move(0.82, -0.51),
+          move(0, 0),
+          move(-0.51, 0.82),
+          move(0, 0),
+          move(0, 0, [14]),
+          move(0, 0),
+        ]
+      })
+      assert.deepEqual(
+        focus,
+        [0, 2, 2, 2, 2, 5, 5, 5, 3, 3, 0, 0].map((index) => [index]),
+      )
+      console.log(engine, 'Camp highlight followed stick thresholds, diagonals and D-pad Left')
+      await pad(0)
       const start = await checkpoint()
       // A whole roll tap can land between physics updates on a 120 Hz TV.
       await page.evaluate(() => {

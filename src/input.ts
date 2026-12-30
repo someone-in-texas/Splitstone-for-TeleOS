@@ -75,6 +75,19 @@ export interface Input {
   x: number
   y: number
 }
+// A menu gesture has one destination. Ignore opposing keys and the smaller
+// axis of a diagonal, even when it crosses the stick threshold a tick later.
+// Ties favor moving between rows over editing the value in a row.
+export function menuDirection(f: Input) {
+  const keys = f.held & directions
+  if (!(f.press & directions)) return 0
+  const x = keys & (K.left | K.right),
+    y = keys & (K.up | K.down)
+  if (x === (K.left | K.right) || y === (K.up | K.down)) return 0
+  const axis = x && y ? (Math.abs(f.x) > Math.abs(f.y) ? x : y) : x || y
+  return axis & f.press
+}
+
 // One timer per menu cursor. Start on a fresh, single direction so holding
 // a button or entering a new screen can never start scrolling by itself.
 export class MenuRepeat {

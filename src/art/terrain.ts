@@ -1,6 +1,6 @@
 import { Ink, IVORY, GOLD, MINT, ROSE, NIGHT, colors, round, gem, gleam, emblem } from './ink.ts'
 import { wheel, grass } from './scenery.ts'
-import { geode } from './arcade.ts'
+import { carrySpot, geode } from './arcade.ts'
 import { millWheel, water } from './river.ts'
 import { text, label, plate } from './type.ts'
 import {
@@ -204,7 +204,7 @@ function parcels(d: Ink, g: Run, lane: number, t: number) {
       }
     }
   }
-  if (q.t > 0 && q.lane === lane && q.holder < 0) parcel(d, q.x, q.y, q.shape, t, seed)
+  if (!lane && q.t > 0 && !q.lane) parcel(d, q.x, q.y, q.shape, t, seed)
 }
 function parcel(d: Ink, x: number, y: number, shape: number, t: number, seed: boolean) {
   geode(d, x, y, shape, t)
@@ -219,10 +219,9 @@ function parcel(d: Ink, x: number, y: number, shape: number, t: number, seed: bo
 // Use the live holder position even after a switch or a mid-jump save.
 export function parcelFront(d: Ink, g: Run, lane: number, t: number) {
   const q = g.w.parcel
-  if (q.holder < 0 || q.lane !== lane) return
-  const r = g.w.rocks[q.holder]
-  const face = r.x < 32 ? 1 : r.x > g.def.length - 32 ? -1 : r.face
-  parcel(d, r.x + 19 * face, r.y - 13, q.shape, t, g.def.stage === 1)
+  if (!lane || !q.t || q.lane !== lane) return
+  const { x, y } = q.holder < 0 ? q : carrySpot(g, g.w.rocks[q.holder], nests)
+  parcel(d, x, y, q.shape, t, g.def.stage === 1)
 }
 function cracked(d: Ink, x: number, h: number, hp: number) {
   for (let j = 0; j < 7; j++) {

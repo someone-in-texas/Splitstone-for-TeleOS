@@ -7,10 +7,21 @@ import { collection, flecks } from '../collection.ts'
 import { beat, loop, stageCues, trackTitles, tuneVoices, type Cue } from '../sound/score.ts'
 import { Ink, GOLD, IVORY, PALE, MINT, NIGHT, colors, gem, gleam } from '../art/ink.ts'
 import { plate, text, fit } from '../art/type.ts'
-import { rock, pip } from '../art/rock.ts'
+import { rock, pip, portraitScale } from '../art/rock.ts'
 import { lamp } from '../art/scenery.ts'
 import { level, perks, xpGates } from '../saves.ts'
-import { footer, button, heading, crewStrip, backdrop, ticket, horizontal, vertical, move } from './panels.ts'
+import {
+  footer,
+  button,
+  heading,
+  crewStrip,
+  backdrop,
+  ticket,
+  horizontal,
+  vertical,
+  move,
+  moveGrid,
+} from './panels.ts'
 import { K, directions, MenuRepeat, type Input } from '../input.ts'
 import { chapters, rooms, findRoom } from '../play/levels.ts'
 import { duration, wrap, pad } from '../util.ts'
@@ -104,7 +115,8 @@ export class Camp {
         a.ui('select')
         return
       }
-      this.selection = wrap(this.selection + x * 3 + y, 6)
+      this.selection = moveGrid(this.selection, f, 2, 3, 'columns')
+      if (m) return
       if (f.press & K.a) {
         a.ui('select')
         switch (this.selection) {
@@ -138,12 +150,12 @@ export class Camp {
     }
     if (this.page === 'music') {
       const list = this.playlist(a)
-      if (f.press & (K.next | K.prev)) {
-        this.track = wrap(this.track + (f.press & K.next ? 1 : -1), list.length)
+      const change = f.press & K.next ? 1 : f.press & K.prev ? -1 : this.track ? m : y
+      if (change) {
+        this.track = wrap(this.track + change, list.length)
         a.cue = list[this.track]
-        a.ui('move')
-      }
-      this.bar = wrap(this.bar - 1 + m, 6) + 1
+        if (!m) a.ui('move')
+      } else if (!this.track) this.bar = wrap(this.bar - 1 + x, 6) + 1
       if (f.press & K.hit) {
         a.musicRevision++
         a.ui('select')
@@ -172,6 +184,7 @@ export class Camp {
       const list = rooms.filter((d) => d.stage === this.stage)
       if (!list.length) return
       this.node = wrap(this.node + y, list.length)
+      if (m) return
       const def = list[this.node]
       if (f.press & K.a) {
         if (!this.canVisit(a, def.id)) {
@@ -189,8 +202,11 @@ export class Camp {
         }
       }
     } else if (this.page === 'perks') {
-      this.hero = wrap(this.hero + x, 4)
-      this.perk = wrap(this.perk + y, 8)
+      if (f.press & (K.prev | K.next)) {
+        this.hero = wrap(this.hero + (f.press & K.next ? 1 : -1), 4)
+        a.ui('move')
+      } else this.perk = moveGrid(this.perk, f, 2, 4, 'columns')
+      if (m || f.press & (K.prev | K.next)) return
       if (f.press & K.a) {
         if (this.perk >= level(p.xp)) {
           a.ui('no')
@@ -373,7 +389,8 @@ export class Camp {
       const hero = a.party[this.hero]
       for (let i = 0; i < 4; i++) {
         const X = 90 + i * 149
-        rock(d, a.party[i].look, X, 109, t, 'idle', 1, 1.28)
+        const look = a.party[i].look
+        rock(d, look, X, 109, t, 'idle', 1, portraitScale(look, 58, 1.28))
         text(d, a.party[i].name, X, 118, this.hero === i ? GOLD : PALE, 1.5, 'center')
         if (this.hero === i) d.r(X - 41, 134, 82, 2, colors[i])
       }
@@ -393,7 +410,7 @@ export class Camp {
         )
       }
       fit(d, how[this.perk], 320, 296, 572, PALE, 1.5, 'center')
-      footer(d, key('← → Rock   ↑ ↓ Perk   {a} Toggle    {b} Back'))
+      footer(d, key('← → ↑ ↓ Perk   {prev} {next} Rock   {a} Toggle    {b} Back'))
     } else this.journal.draw(d, a)
   }
   private concert(d: Ink, a: App) {
@@ -449,7 +466,19 @@ export class Camp {
       if (i === 4) {
         if (f.flags.includes('found.pip')) pip(d, x, 259, t, playing ? 'cheer' : 'idle', 1.45)
         else lamp(d, x, 242, true)
-      } else rock(d, f.party[i].look, x, 259, t + 19 * i, playing ? 'wave' : 'idle', i < 2 ? 1 : -1, 1.28)
+      } else {
+        const look = f.party[i].look
+        rock(
+          d,
+          look,
+          x,
+          259,
+          t + 19 * i,
+          playing ? 'wave' : 'idle',
+          i < 2 ? 1 : -1,
+          portraitScale(look, 59, 1.28),
+        )
+      }
     }
     const s =
       track !== 'concert'
@@ -460,6 +489,9 @@ export class Camp {
             ? key('{a} ' + (this.muted.includes(this.bar) ? 'Bring back' : 'Mute this bar'))
             : 'Find the hidden bar')
     fit(d, a.opt.music ? s : 'Music is muted in Audio options.', 320, 287, 580, IVORY, 1.5, 'center')
-    footer(d, key('{prev} {next} Track    ← → Bar    {hit} Restart    {b} Camp'))
+    footer(
+      d,
+      key('↑ ↓ or {prev} {next} Track    ' + (this.track ? '' : '← → Bar    ') + '{hit} Restart    {b} Camp'),
+    )
   }
 }

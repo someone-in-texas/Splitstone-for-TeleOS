@@ -3,7 +3,7 @@ import { rain } from './rain.ts'
 import { parade } from './parade.ts'
 import { proof } from './proof.ts'
 import { spillway, flood } from './spillway.ts'
-import { dialogue, type SceneId } from './story.ts'
+import { amberBonus, Story, type Notice, type SceneId } from './story.ts'
 import type { Outing } from '../arcade/trips.ts'
 import { blank, K, type Input } from '../input.ts'
 import type { Options } from '../settings.ts'
@@ -14,6 +14,7 @@ import { physics, recover } from './motion.ts'
 import {
   roomState,
   slab,
+  top,
   spawnFX,
   type Hero,
   type World,
@@ -36,7 +37,7 @@ import { junction, lens } from './junction.ts'
 import type { Mechanism } from './logic.ts'
 import { ratcheted, riverAction, riverGround, riverPrompt, riverTick, riverPing } from './river.ts'
 
-import { Trail } from './follow.ts'
+import { makeRoom, Trail } from './follow.ts'
 const river: Mechanism = {
   act: riverAction,
   tick: riverTick,
@@ -93,6 +94,7 @@ export class Run {
   noticeTime = 0
   next: string | null = null
   dirty = false
+  story = new Story()
   split = false
   private prior: number[] = []
   private trail = new Trail()
@@ -146,8 +148,8 @@ export class Run {
   particles(r: Body, kind = 'dust', n = 6) {
     if (!this.opt.reduceMotion) this.sparks.push(...spawnFX(r.lane, r.x, r.y - 5, kind, n))
   }
-  say(s: string, time = 134) {
-    this.notice = s
+  say(s: Notice, time = 134) {
+    this.notice = this.story.notice(s)
     this.noticeTime = time
   }
   clearNotice() {
@@ -155,7 +157,7 @@ export class Run {
   }
   chat(scene: SceneId) {
     if (this.outing) return
-    this.w.dialogue.push(...dialogue(scene, this.party, this.lead().id))
+    this.w.dialogue.push(...this.story.chat(scene, this.party, this.lead().id, !!this.w.variant))
     this.clearNotice()
     this.w.chatTime = 0
   }
@@ -319,6 +321,7 @@ export class Run {
         if (!r.park && !this.arc && !this.logic.holdFormation) {
           if (def.lanes === 1) this.trail.follow(this, r, lanes[r.lane])
           else if (w.solved && w.reunion < 90) this.rideOut(r, lanes[r.lane])
+          else if (!w.solved) makeRoom(this, r, lanes[r.lane])
         }
         continue
       }
@@ -336,7 +339,16 @@ export class Run {
         r.vx = 0
         this.fx(r.park ? 'job' : 'release', r)
         this.dirty = true
-        this.say(r.park ? 'Waiting here.   ↓ + {b} Follow' : 'Following the trail.', 88)
+        this.say(
+          r.park
+            ? [
+                'Waiting here.   ↓ + {b} Follow',
+                'Holding this spot.   ↓ + {b} Follow',
+                'I’ll wait.   ↓ + {b} Follow',
+              ]
+            : ['Following the trail.', 'Back with the crew!', 'Right behind you.'],
+          88,
+        )
         continue
       }
       if (f.x || f.press & (K.a | K.b | K.hit | K.roll)) r.park = false
@@ -403,7 +415,7 @@ export class Run {
         this.particles(r, 'star', 5)
         if (w.coins.length === def.amber!.length) {
           this.fx('yes', r)
-          this.say('Every amber fleck!   +15 XP', 89)
+          this.say(amberBonus(def.id), 89)
         }
       }
     })
@@ -418,7 +430,14 @@ export class Run {
       r.hurt = this.opt.assist ? 41 : 108
       this.w.deaths++
       r.hp = this.party[r.id].perks.includes('Shell') ? 3 : 2
-      this.say('Chipped!  Touch a buddy with {b} for a quick rescue.', 89)
+      this.say(
+        [
+          'Chipped!  A buddy can help with {b}.',
+          'Need a hand? Use {b} beside the chipped rock.',
+          'Quick rescue! Stand close and press {b}.',
+        ],
+        89,
+      )
     } else {
       r.vx = -3 * r.face
       r.vy = -2.2
@@ -436,16 +455,26 @@ export class Run {
   private rideOut(r: Body, floor: Platform[]) {
     const peers = this.w.rocks.filter((a) => a.lane === r.lane && a.id < r.id)
     const dest = this.def.length - 56 - peers.length * 33
-    const x = toward(r.x, dest, 3.8)
-    const base = floor.find((p) => x >= p.x - 3 && x <= p.end + 3 && p.kind !== 'ledge' && p.kind !== 'key')
-    const y = base ? base.y + base.rise * clamp((x - base.x) / (base.end - base.x), 0, 1) : r.y
+    let x = toward(r.x, dest, 3.8)
+    const solids = floor.filter((p) => p.kind !== 'ledge' && p.kind !== 'key')
+    const base = solids.find((p) => x >= p.x && x <= p.end)
+    // Lift the cart before the front wheels reach a raised step. The
+    // approach grade stays below the cart's 2.8 / 3.8 climbing speed.
+    const y = solids.reduce(
+      (height, p) => {
+        const distance = Math.max(0, p.x - x - 17, x - p.end - 17)
+        return Math.min(height, top(p, x) + distance * 0.7)
+      },
+      base ? top(base, x) : r.y,
+    )
+    if (r.y > y + 2.8) x = r.x
     r.face = Math.sign(x - r.x) || r.face
     r.vx = x - r.x
-    r.roll = !!r.vx
+    r.roll = !!r.vx || r.y !== y
     r.stride += Math.abs(r.vx)
     r.x = x
     r.y = toward(r.y, y, 2.8)
-    if (base?.safe && Math.abs(y - r.y) < 1) {
+    if (base?.safe && Math.abs(top(base, x) - r.y) < 1) {
       r.lastX = r.x
       r.lastY = r.y
     }

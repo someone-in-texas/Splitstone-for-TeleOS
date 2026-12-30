@@ -49,12 +49,12 @@ export const echoes: Mechanism = {
           g.solve('The rail carries your tune!', 140)
           g.fx('call', undefined, 4)
         } else {
-          g.say('Echo received. Change caverns.', 116)
+          g.say(echoLane(g) ? 'Final echo! Play below.' : 'Echo received. Play above.', 116)
           g.fx('yes', r)
         }
       }
     } else {
-      g.say('Try that note again. The others are safe.', 73)
+      g.say(['Try that note again. The others are safe.', 'Keep your place. Check the next crystal.'], 73)
       g.fx('no')
     }
   },
@@ -154,7 +154,7 @@ function stepTrains(g: Run) {
       for (const r of w.rocks) if (r.job) r.job = isBrake(g, r.lane) ? 'Brake' : 'Points'
       g.chat('night.change')
       g.fx('bell', undefined, 4)
-    } else g.solve('Both trains through.  All clear!', 155)
+    } else g.solve(w.step ? 'Both relief crews home!' : 'Both trains through.  All clear!', 155)
   }
 }
 export const signalRoom: Mechanism = {
@@ -267,7 +267,12 @@ export function driveCart(g: Run, f: Input[]) {
       q.stop = g.opt.assist ? 7 : 21
       q.speed = 1.12
       g.fx('hurt', undefined, 0, 1)
-      g.say(gate.over ? 'Duck for the low signs' : 'Jump over the freight', 64)
+      g.say(
+        gate.over
+          ? ['Duck for the low signs', 'Tuck under the arrows with {roll}.', 'Low sign!   {roll} Duck']
+          : ['Jump over the freight', 'Clear the crates with {a}.', 'Freight on the tracks!   {a} Jump'],
+        64,
+      )
     } else {
       g.fx('yes')
       w.xp += 3
@@ -292,7 +297,7 @@ export function driveCart(g: Run, f: Input[]) {
       newStar && g.railPass.stars + 1 === rideCount
         ? '★  Gold cart trim unlocked!'
         : all
-          ? '★  Every lamp lit!'
+          ? '★  All ' + w.coins.length + ' lamps lit!'
           : q.bumps
             ? 'At the platform!'
             : 'A clean run!'

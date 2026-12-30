@@ -10,9 +10,8 @@ import { type Layout, replaceKeys } from '../input.ts'
 import { clamp } from '../util.ts'
 import { Ink, NIGHT, IVORY, ROSE, GOLD, MINT, PALE, colors, emblem, gleam, round } from '../art/ink.ts'
 import { plate, text, width, label, fit, block, lines } from '../art/type.ts'
-import { headroom, rock } from '../art/rock.ts'
+import { headroom, portraitScale, rock } from '../art/rock.ts'
 import { background, platform } from '../art/backdrop.ts'
-import { held } from '../arcade/delivery.ts'
 import { arcadeBar, deliveryScene, deliveryFront, basaltScene, bubble, radioScene } from '../art/arcade.ts'
 import { junctionScene, lantern, invoiceScene, diagram, office } from '../art/junction.ts'
 import { galleryScene, galleryFront } from '../art/gallery.ts'
@@ -42,6 +41,7 @@ const footBadges = new Set<Run['def']['kind']>([
   'rail',
   'pipes',
   'send',
+  'delivery',
   'current',
   'proof',
   'rain',
@@ -98,9 +98,11 @@ export class GameView {
     // Borrow the portrait strip for a long two-player hint. A third row
     // would hide the upper player's controls and sometimes their rock.
     const narrow = timed ? 289 : 374
-    const portraits = panes.length === 2 && (!message || lines(message, narrow - 32, size).length <= 2)
-    const statusWidth = portraits ? narrow : !single && timed ? 530 : right
-    if (g.arc) arcadeBar(d, g, single, right)
+    const besideScore = !!g.arc && !single && !!message
+    const portraits =
+      panes.length === 2 && !besideScore && (!message || lines(message, narrow - 32, size).length <= 2)
+    const statusWidth = besideScore ? 284 : portraits ? narrow : !single && timed ? 530 : right
+    if (g.arc) arcadeBar(d, g, single, right, besideScore)
     if (g.outing && !g.outing.practice) {
       label(
         d,
@@ -166,7 +168,7 @@ export class GameView {
         const X = 378 + i * 100
         plate(d, X, 165, 99, 29, '#151431', '#4c4167')
         const look = g.party[r.id].look
-        rock(d, look, X + 16, 190, w.t, pose(r), 1, Math.min(0.58, 24 / headroom(look)))
+        rock(d, look, X + 16, 190, w.t, pose(r), 1, portraitScale(look, 22, 0.58))
         fit(d, g.party[r.id].name, X + 34, 170, 60, colors[r.id])
         fit(d, r.job || laneName(def, r.lane), X + 34, 182, 60, IVORY)
       })
@@ -178,7 +180,13 @@ export class GameView {
       banner(d, w.pin ? [s, w.pin] : [s], statusWidth, size, true)
     } else if (w.pin && !w.dialogue.length && (!g.noticeTime || crew.overview))
       label(d, w.pin, right / 2, single ? 333 : g.arc || g.noticeTime ? 344 : 175, MINT)
-    if (message) banner(d, lines(message, statusWidth - 32, size), statusWidth, size, false, single)
+    if (message) {
+      // On split Arcade boards keep the clock, score and points popup on
+      // the left. Brief notices can borrow the portrait space on the right.
+      d.save(besideScore ? right - statusWidth : 0, 0)
+      banner(d, lines(message, statusWidth - 32, size), statusWidth, size, false, single)
+      d.end()
+    }
     const signaling = crew.people.filter((s) => crew.pingTime[s] >= 18)
     for (const [row, s] of signaling.entries()) {
       const symbol = crew.symbol[s]
@@ -265,7 +273,8 @@ export class GameView {
         id = crew.owner(i),
         active = crew.picker[seat] === i
       plate(d, x, my + 43, 71, 100, active ? '#443657' : '#212044', active ? GOLD : '#423858')
-      rock(d, party[i].look, x + 35, my + 91, w.t, pose(r))
+      const look = party[i].look
+      rock(d, look, x + 35, my + 91, w.t, pose(r), 1, portraitScale(look, 40))
       text(d, id < 0 ? '•' : 'P' + (id + 1), x + 6, my + 48, colors[i])
       fit(d, party[i].name, x + 35, my + 101, 64, colors[i], 1, 'center')
       fit(d, laneName(g.def, r.lane), x + 35, my + 113, 64, IVORY, 1, 'center')
@@ -339,9 +348,12 @@ export class GameView {
     const below = footBadges.has(def.kind)
     const floating = def.kind === 'parade' && !!w.step
     const tags: Tag[] = []
+    // Draw a tight row from one side so two neighbors can't both cover
+    // the middle companion. Keep the player for this view in front.
+    const layer = (id: number) => (id === r.id ? 2 : crew.owner(id) >= 0 ? 1 : 0)
     const party = w.rocks
       .filter((a) => a.lane === lane && a.x > x - 28 && a.x < x + worldW + 28)
-      .sort((a, b) => Number(a.id === r.id) - Number(b.id === r.id))
+      .sort((a, b) => layer(a.id) - layer(b.id) || a.x - b.x)
     for (const q of party) {
       const owner = crew.owner(q.id),
         present = owner >= 0,
@@ -387,7 +399,7 @@ export class GameView {
       if (!floating && ((present && !p.mini) || q.job || glow)) {
         const top = below
           ? Math.min(q.y + 8, y + worldH - 14)
-          : Math.max(y + (p.shared ? 32 : 24), q.y - air - hop - (g.arc && held(g, q) ? 22 : 0))
+          : Math.max(y + (p.shared ? 32 : 24), q.y - air - hop)
         tags.push({ id: q.id, seat: owner, x: round(q.x), y: round(top) })
       }
       if (def.kind === 'fight' && present)
@@ -430,8 +442,16 @@ export class GameView {
       const badge = Math.min(p.w - 14, width(name) + width(suffix) + 32)
       // The circuit title is directly under the left edge of a quarter
       // view. Keep its header on the opposite side, even during a hint.
-      const corner = def.kind === 'circuit' && !p.mini ? p.w - 6 - badge : 6
-      d.save(corner, p.y === 180 ? (g.arc || g.noticeTime || w.pin ? 16 : 12) : 5)
+      const headerY = p.y === 180 ? (g.arc || g.noticeTime || w.pin ? 16 : 12) : 5
+      let corner = def.kind === 'circuit' && !p.mini ? p.w - 6 - badge : 6
+      if (!p.mini && (def.kind === 'delivery' || def.kind === 'send')) {
+        const nearTop = party.filter((q) => q.y - y < headerY + 14 + 86)
+        // When a carrier jumps into a corner the header can use the
+        // opposite one, or the space between two simultaneous jumps.
+        const clear = (at: number) => nearTop.every((q) => q.x - x < at - 25 || q.x - x > at + badge + 25)
+        corner = [6, p.w - 6 - badge, (p.w - badge) / 2].find(clear) ?? corner
+      }
+      d.save(corner, headerY)
       plate(d, 0, 0, badge, 14, NIGHT, focus ? c : '#51436f')
       emblem(d, r.id, 8, 7, 3, c)
       text(d, name, 15, 3, c)

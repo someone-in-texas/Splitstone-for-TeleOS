@@ -14,6 +14,14 @@ export type Crossing = {
 type Foot = { x: number; y: number; t: number }
 type Flight = { arc: Crossing; age: number }
 
+const shortShelf = 86
+const edgeInset = 3
+function spacesBeside(left: number, right: number, x: number) {
+  if (right <= left) return 0
+  const center = clamp(x, left, right)
+  return Math.floor((center - left) / 23) + Math.floor((right - center) / 23)
+}
+
 function surface(floor: Platform[], x: number, y: number) {
   return floor.findIndex((s) => x >= s.x - 6 && x <= s.end + 6 && Math.abs(y - top(s, x)) <= 5)
 }
@@ -41,6 +49,76 @@ function route(known: Crossing[], from: number, to: number) {
     }
   }
 }
+
+// Waiting companions can make room for a player who has stopped beside
+// them. Keep each on its own safe footing. A switch, a parked rock or a
+// parcel must stay exactly where the player left it.
+export function makeRoom(g: Run, r: Body, floor: Platform[]) {
+  if (r.id === g.w.parcel.holder || !r.ground || r.park || r.job || r.hurt) return
+  const fixed = g.w.rocks.filter(
+    (q) =>
+      q !== r &&
+      q.lane === r.lane &&
+      q.ground &&
+      !q.hurt &&
+      Math.abs(q.y - r.y) < 20 &&
+      (g.crew.owner(q.id) >= 0 || q.park || q.job || q.id === g.w.parcel.holder || q.id < r.id),
+  )
+  if (!fixed.some((q) => Math.abs(q.x - r.x) < 34 && Math.abs(q.vx) < 0.35)) return
+  const base = floor[surface(floor, r.x, r.y)]
+  if (!base?.safe || !['ground', 'ledge', 'slope'].includes(base.kind)) return
+  const inset = base.end - base.x < shortShelf ? edgeInset : 10
+  const low = Math.max(16, base.x + inset),
+    high = Math.min(g.right(r) - 16, base.end - inset)
+  // At a wall or switch even a shorter step can clear the overlap.
+  let target: number | undefined
+  for (const gap of [35, 30, 24]) {
+    if (fixed.every((q) => Math.abs(q.x - r.x) >= gap - 1)) return
+    target = fixed
+      .flatMap((q) => [q.x - gap, q.x + gap])
+      .filter((x) => x >= low && x <= high && fixed.every((q) => Math.abs(q.x - x) >= gap - 1))
+      .sort((a, b) => Math.abs(a - r.x) - Math.abs(b - r.x))[0]
+    if (target !== undefined) break
+  }
+  if (target === undefined) return
+  const next = toward(r.x, target, 2.32)
+  r.vx = next - r.x
+  r.face = Math.sign(r.vx)
+  r.stride += Math.abs(r.vx)
+  r.x = r.lastX = next
+  r.y = r.lastY = top(base, next)
+}
+
+// Try each split of companions to the left and right. Keep the widest
+// spacing that fits, preferring to wait behind the leader on a tie.
+function waitingSpot(low: number, high: number, leader: Body, index: number, count: number) {
+  if (high <= low) return low
+  // Once the jumper is clear of a small ledge, use the whole shelf until
+  // a landing proves the next crossing. Never follow them into empty air.
+  const clear = leader.y < leader.lastY - 29 || leader.x < low - 24 || leader.x > high + 24
+  if (!leader.ground && clear && count > 1 && high - low < 30 * count)
+    return low + ((high - low) * index) / (count - 1)
+  const x = clamp(leader.ground ? leader.x : leader.lastX, low, high)
+  // Keep the travelling row stable on long stretches.
+  if ((leader.stride || !leader.ground) && high - low >= count * 36) {
+    const start = clamp(leader.face > 0 ? x - count * 36 : x, low, high - count * 36)
+    const skip = Math.round((x - start) / 36)
+    return start + 36 * (index < skip ? index : index + 1)
+  }
+  let best = -1,
+    target = x
+  for (let behind = count; behind >= 0; behind--) {
+    const left = leader.face > 0 ? behind : count - behind
+    const before = left ? Math.min(36, (x - low) / left) : 36
+    const after = left < count ? Math.min(36, (high - x) / (count - left)) : 36
+    const gap = Math.min(before, after)
+    if (gap <= best) continue
+    best = gap
+    target = index < left ? x - (left - index) * before : x + (index - left + 1) * after
+  }
+  return target
+}
+
 export class Trail {
   private foot: (Foot | undefined)[] = four(() => undefined)
   private air: (Flight | undefined)[] = four(() => undefined)
@@ -117,12 +195,20 @@ export class Trail {
     if (!leader) return
     const group = zones(floor),
       from = group[surface(floor, r.x, r.y)]
-    const to =
-      group[surface(floor, leader.ground ? leader.x : leader.lastX, leader.ground ? leader.y : leader.lastY)]
+    const footX = leader.ground ? leader.x : leader.lastX
+    const landing = surface(floor, footX, leader.ground ? leader.y : leader.lastY)
+    const to = group[landing]
     if (from === undefined || to === undefined) return
     const region = floor.filter((_, i) => group[i] === from)
-    const low = Math.max(15, Math.min(...region.map((p) => p.x)) + 7)
-    const high = Math.min(g.right(r) - 15, Math.max(...region.map((p) => p.end)) - 7)
+    const left = Math.min(...region.map((p) => p.x)),
+      right = Math.max(...region.map((p) => p.end))
+    // A player standing off center may need all the width of the shelf.
+    const tight =
+      right - left < shortShelf ||
+      (leader.ground && !leader.stride && spacesBeside(left + 7, right - 7, footX) < 3)
+    const inset = tight ? edgeInset : 7
+    const low = Math.max(15, left + inset),
+      high = Math.min(g.right(r) - 15, right - inset)
     if (from === to && (r.x < low || r.x > high)) {
       const x = toward(r.x, clamp(r.x, low, high), 2)
       r.vx = x - r.x
@@ -130,26 +216,64 @@ export class Trail {
       return
     }
     const arc = from !== to ? route(g.w.crossings, from, to) : undefined
-    if (!arc && to !== from) return
-    const others = g.w.rocks.filter((a) => a !== leader && g.crew.owner(a.id) < 0 && !a.park && !a.job)
-    const i = others.indexOf(r)
-    const space = Math.min(33, (high - low) / (others.length + 1))
     const delta = leader.x - r.x
-    if (!arc && !leader.stride && Math.abs(delta) < 122 && leader.x < 166 && !g.w.crossings.length) return
-    if (!arc && leader.x < 141 && leader.face === 1 && delta < 0 && !g.w.crossings.length) return
-    let dest = leader.x - leader.face * space * (i + 1)
-    if (dest < low || dest > high) {
-      const gap = leader.face > 0 ? leader.x - low : high - leader.x
-      dest = leader.x + leader.face * space * (i + 1 - Math.floor(Math.max(0, gap) / space))
+    // With multiple players or a parked rock, the usual trailing row can
+    // be occupied. Settle around those positions without changing leaders
+    // back and forth each time a companion crosses the midpoint.
+    const together = leader.ground && !leader.stride && Math.abs(delta) < 156
+    const occupied = g.crew.count > 1 || g.w.rocks.some((a) => a.park || a.job)
+    const entering =
+      !g.w.crossings.length &&
+      ((together && leader.x < 166) || (leader.x < 141 && leader.face === 1 && delta < 0))
+    if (!arc && (to !== from || entering || (occupied && together))) {
+      makeRoom(g, r, floor)
+      return
     }
+    let dest: number
     if (arc) {
+      // A nearby companion can wait one jump back on a full shelf.
+      // Never delay a longer catch-up route, a reunion or a second player.
+      const shelf = floor[landing]
+      if (
+        arc.to === to &&
+        g.crew.count === 1 &&
+        !g.w.solved &&
+        Math.abs(delta) < 176 &&
+        shelf.end - shelf.x < shortShelf &&
+        group.indexOf(to) === group.lastIndexOf(to)
+      ) {
+        const start = shelf.x + edgeInset
+        const end = Math.min(shelf.end - edgeInset, g.right(leader) - 15)
+        // An airborne companion has already claimed a space.
+        const there = g.w.rocks.filter(
+          (a) =>
+            a !== leader &&
+            (this.air[a.id]?.arc.to === to || (a.ground && group[surface(floor, a.x, a.y)] === to)),
+        )
+        if (there.length >= Math.max(1, spacesBeside(start, end, footX))) {
+          makeRoom(g, r, floor)
+          return
+        }
+      }
       dest = arc.x
-      if (g.w.t - this.lastLaunch < 7 && Math.abs(r.x - dest) < 5) return
+      if (Math.abs(r.x - dest) < (7 - (g.w.t - this.lastLaunch)) * 3.94) return
       if (Math.abs(dest - r.x) <= 3.6) {
         this.lastLaunch = g.w.t
         this.glide(g, r, (this.air[r.id] = { arc, age: 0 }))
         return
       }
+    } else {
+      const others = g.w.rocks
+        .filter(
+          (a) =>
+            g.crew.owner(a.id) < 0 &&
+            !a.park &&
+            !a.job &&
+            a.ground &&
+            group[surface(floor, a.x, a.y)] === from,
+        )
+        .sort((a, b) => a.x - b.x || a.id - b.id)
+      dest = waitingSpot(low, high, leader, others.indexOf(r), others.length)
     }
     const end = arc ? dest : clamp(dest, low, high)
     const next = toward(r.x, end, 3.94)

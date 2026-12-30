@@ -61,6 +61,7 @@ export async function browserCheck(
           rumble: [],
           time: 0,
           buttons: [[], [], [], []],
+          axes: Array.from({ length: 4 }, () => [0, 0, 0, 0]),
           frames: [],
           held: [0, 0, 0, 0],
         })
@@ -106,7 +107,7 @@ export async function browserCheck(
                     connected: true,
                     index: i,
                     switchLayout: test.layout.includes(i),
-                    axes: [0, 0, 0, 0],
+                    axes: test.axes[i],
                     buttons: Array.from({ length: 17 }, (_, j) => ({
                       pressed: test.buttons[i].includes(j),
                       value: Number(test.buttons[i].includes(j)),

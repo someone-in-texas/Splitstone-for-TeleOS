@@ -4,7 +4,7 @@ import { Ink, IVORY, GOLD, ROSE, NIGHT, MINT, colors, gem, gleam, emblem, round 
 import { text, label, plate } from './type.ts'
 import { cart, rail } from './river.ts'
 import { lamp, train, trestle, cloud, ridge, skyDots, moon, pine } from './scenery.ts'
-import { rock, pip } from './rock.ts'
+import { rock, pip, portraitScale } from './rock.ts'
 import { crate } from './junction.ts'
 import { heightNames } from '../play/junction.ts'
 import {
@@ -192,22 +192,27 @@ export function sharedCart(
   bare = -1,
 ) {
   d.save(x, y)
+  // Passengers are inside the cart. Mask the seats at the top rail even
+  // when a ducking animation would otherwise show through the wheels.
+  d.save()
+  d.clip(-54, -84, 108, 57)
   for (let j = 0; j < 4; j++) {
     const p = g.party[j]
     rock(
       d,
       p.look,
-      -37 + j * 24,
-      -17 + (duck ? 20 : 0) + Math.sin(t * 0.17 + j * 2),
+      passenger ? -42 + j * 21 : -39 + j * 26,
+      duck ? -18 : -24 + Math.sin(t * 0.17 + j * 2),
       t + j * 56,
       duck ? 'brace' : 'idle',
       1,
-      0.87,
+      portraitScale(p.look, duck ? 24 : 37, passenger ? 0.56 : 0.69),
       g.opt.outlines,
       j === bare,
     )
   }
-  if (passenger) pip(d, 46, -20, t, 'cheer')
+  if (passenger) pip(d, 42, -24, t, 'cheer', 0.86)
+  d.end()
   const gilded = earned(g) === rideCount
   cart(d, 0, 0, t, '#a94b50', 102, gilded)
   if (gilded && !g.opt.reduceMotion) {
@@ -289,5 +294,5 @@ export function drawCart(d: Ink, g: Run, key: (s: string) => string) {
     )
     for (let i = 0; i < rideCount; i++) text(d, '★', 563 + i * 17, 39, i < stars ? GOLD : '#595577', 1.5)
   }
-  label(d, g.noticeTime ? g.notice : key('{a} Jump   {roll} Duck   ← Brake   → Boost'), 320, 329, IVORY)
+  label(d, key(g.noticeTime ? g.notice : '{a} Jump   {roll} Duck   ← Brake   → Boost'), 320, 329, IVORY)
 }

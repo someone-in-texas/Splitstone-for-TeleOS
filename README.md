@@ -4,7 +4,7 @@
 
 Four rocks miss their friend. A very small railway goes a very long way.
 
-**[Download the game for offline play](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.1/Splitstone-1.3.1.zip)** · [Soundtrack](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.1/Splitstone-1.3.1-Soundtrack.zip) · [Release notes and checksums](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/tag/v1.3.1)
+**[Download the game for offline play](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.2/Splitstone-1.3.2.zip)** · [Soundtrack](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.2/Splitstone-1.3.2-Soundtrack.zip) · [Release notes and checksums](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/tag/v1.3.2)
 
 Splitstone is a puzzle platformer for **one to four players** on the same screen. Hold down a piston to lift a bridge on a friend's side of the mountain. Playing alone? Leave one rock on the piston, switch to another and cross the bridge yourself.
 
@@ -52,6 +52,8 @@ After the first credits, choose **Start Chapter 2** at camp to begin **The Knock
 | Pause | Menu | Esc | ] |
 
 **The lowest-numbered player** leads shared menus and advances speech with A or B. Any player can pause, join, play, vote in Party Night and work on their own outfit. In the Players panel, guests can press Menu to leave.
+
+**At camp**, left and right cross to the other column. Up and down stay in the same column, wrapping at either end. In Party perks, move the same way and use LB or RB to switch rocks. Press X at camp to open the concert. Up and down change tracks. On the concert track, left and right select a bar and A mutes or restores it.
 
 **To trade rocks**, hold a shoulder button to open the portraits and pick the other player’s rock. They can accept by picking yours. With Toggle Holds on, press ↑ and a shoulder button together to open portraits. Tapping a shoulder button switches to a free rock when one is available.
 

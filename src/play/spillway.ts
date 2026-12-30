@@ -10,7 +10,7 @@ type Trail = {
   // The third coordinate is the shutter this cap releases.
   caps: [number, number, number][]
   jets: [number, number][]
-  end: [number, number, string]
+  end: [number, number, string, string]
 }
 export const spillways: Record<string, Trail> = {
   'karst.steps': {
@@ -30,7 +30,7 @@ export const spillways: Record<string, Trail> = {
       [965, 128, 1011],
     ],
     jets: [[594, 136]],
-    end: [1320, 136, 'Read letter'],
+    end: [1320, 136, 'Read letter', 'Letter found!'],
   },
   'karst.glass': {
     floor: [
@@ -51,7 +51,7 @@ export const spillways: Record<string, Trail> = {
       [847, 52, 975],
     ],
     jets: [[295, 132]],
-    end: [1517, 106, 'Ring bell'],
+    end: [1517, 106, 'Ring bell', 'The garden answers!'],
   },
   'post.shelves': {
     floor: [
@@ -75,7 +75,7 @@ export const spillways: Record<string, Trail> = {
       [1345, 58, 1470],
     ],
     jets: [[622, 128]],
-    end: [1678, 118, 'Read invite'],
+    end: [1678, 118, 'Read invite', 'Invitation found!'],
   },
   'spring.moss': {
     floor: [
@@ -100,7 +100,7 @@ export const spillways: Record<string, Trail> = {
       [674, 143],
       [959, 115],
     ],
-    end: [1735, 134, 'Turn wheel'],
+    end: [1735, 134, 'Turn wheel', 'The spring is running!'],
   },
   'spring.crown': {
     floor: [
@@ -132,7 +132,7 @@ export const spillways: Record<string, Trail> = {
       [1414, 128],
       [1686, 120],
     ],
-    end: [1945, 93, 'Read reply'],
+    end: [1945, 93, 'Read reply', 'A reply from the summit!'],
   },
 }
 
@@ -184,14 +184,22 @@ export const spillway: Mechanism = {
         g.dirty = true
         g.clearNotice()
       } else if (c.landed && near(r, cap[0], 21) && r.y === cap[1] && !g.noticeTime) {
-        g.say('Jump, then press {hit} in the air.', 98)
+        g.say(
+          [
+            'Jump, then press {hit} in the air.',
+            'Hop above the cap and pound with {hit}.',
+            'Over the brass? Press {hit} before landing.',
+            'Jump with {a}, then tap {hit} to ring the cap.',
+          ],
+          98,
+        )
       }
       return
     }
     const [end, y] = path.end
     if (f.press & K.b && near(r, end, 36) && r.ground && r.y === y) {
       g.fx('bell', r, 4, 1)
-      g.solve('Downstream  →', 85)
+      g.solve(path.end[3] + '   Downstream  →', 85)
     }
   },
   ping(g) {
@@ -224,6 +232,10 @@ export function ferry(g: Pick<Run, 'w' | 'def'>) {
   return { from, to, span, bankX, pump, sign, actor, count }
 }
 export const flood: Mechanism = {
+  setup({ def, w }) {
+    // A second worker on either bank starts clear of the middle pump.
+    for (const r of w.rocks) if (r.id >= def.lanes) r.x = r.lastX = 138
+  },
   ground(g, lane) {
     const { count, to, actor } = ferry(g)
     const shore = seq((g.def.length - bankWidth) / spacing + 1, (i) =>
@@ -277,7 +289,13 @@ export const flood: Mechanism = {
       g.particles(r, 'star', 12)
       g.fx('yes', r, r.lane, 1)
       g.clearNotice()
-      if (g.w.step === floodOrder(g.def.stage).length) g.solve('All ferries moored!', 160)
+      if (g.w.step === floodOrder(g.def.stage).length)
+        g.solve(
+          ['All ferries moored!', 'The last parcel is across!', 'All four fountains flowing!'][
+            g.def.stage - 7
+          ],
+          160,
+        )
       return
     }
     if (r.lane !== from || actor || !r.ground || !(f.press & K.b)) return

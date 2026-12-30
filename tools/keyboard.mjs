@@ -161,7 +161,7 @@ for (const engine of ['chromium', 'webkit']) {
       await keys('Enter', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'Backspace', 'ArrowUp', 'Enter')
       const home = (await storage())[wardrobeKey]
       assert.equal(JSON.parse(home).party[0].name, 'Rafter')
-      await keys('ArrowDown', 'Enter', 'h', 'q', 'm')
+      await keys('ArrowLeft', 'Enter', 'h', 'q', 'm')
       await take('favorites')
       await keys('Enter', 'Enter')
       await tick(95)

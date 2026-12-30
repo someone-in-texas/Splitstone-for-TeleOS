@@ -1,16 +1,36 @@
 import { Ink, NIGHT, IVORY, GOLD, MINT, PALE, emblem, gem, gleam, colors } from '../art/ink.ts'
 import { fit, text, width, plate } from '../art/type.ts'
 import { titleArt } from '../art/title.ts'
-import { headroom, rock } from '../art/rock.ts'
-import { seeded } from '../util.ts'
+import { portraitScale, rock } from '../art/rock.ts'
+import { seeded, wrap } from '../util.ts'
 import type { App } from '../app.ts'
-import { K, type Input } from '../input.ts'
+import { K, menuDirection, type Input } from '../input.ts'
 import { cart } from '../art/river.ts'
 import { cloud, pine, ridge, wheel } from '../art/scenery.ts'
 export const onOff = (v: boolean) => (v ? 'On' : 'Off')
-export const move = (f: Input) => (f.press & (K.left | K.up) ? -1 : f.press & (K.right | K.down) ? 1 : 0)
-export const horizontal = (f: Input) => (f.press & K.left ? -1 : f.press & K.right ? 1 : 0)
-export const vertical = (f: Input) => (f.press & K.up ? -1 : f.press & K.down ? 1 : 0)
+export function horizontal(f: Input) {
+  const key = menuDirection(f)
+  return key === K.left ? -1 : key === K.right ? 1 : 0
+}
+export function vertical(f: Input) {
+  const key = menuDirection(f)
+  return key === K.up ? -1 : key === K.down ? 1 : 0
+}
+// Single rows and lists also accept the other axis as a shortcut.
+export const move = (f: Input) => horizontal(f) || vertical(f)
+export function moveGrid(
+  index: number,
+  f: Input,
+  columns: number,
+  rows: number,
+  order: 'rows' | 'columns' = 'rows',
+) {
+  const x = horizontal(f),
+    y = vertical(f)
+  return order === 'columns'
+    ? wrap(Math.floor(index / rows) + x, columns) * rows + wrap((index % rows) + y, rows)
+    : wrap(Math.floor(index / columns) + y, rows) * columns + wrap((index % columns) + x, columns)
+}
 export const goldInk = '#291c3a'
 let valley: Ink | undefined
 // Keep the stars that twinkle in the margins. Both the route map and
@@ -121,7 +141,7 @@ export function crewStrip(d: Ink, a: App, t: number, y: number, tag?: (id: numbe
       col = colors[id]
     ticket(d, x, y, 136, 55, on, col)
     d.oval(x + 29, y + 45, 18, 3, NIGHT)
-    const scale = Math.min(1, 43 / headroom(p.look))
+    const scale = portraitScale(p.look, 43)
     rock(d, p.look, x + 29, y + 46, t + id * 31, on ? 'idle' : 'sleep', 1, scale)
     fit(d, p.name, x + 56, y + 12, 72, col, 1.5)
     fit(

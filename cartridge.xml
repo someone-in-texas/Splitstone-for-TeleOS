@@ -2,9 +2,9 @@
 <cartridge schema="1" id="games.splitstone">
   <title>Splitstone</title>
   <repository>https://github.com/someone-in-texas/Splitstone-for-TeleOS</repository>
-  <version>1.3.1</version>
+  <version>1.3.2</version>
   <updatePolicy>version</updatePolicy>
-  <updated>2026-12-29</updated>
+  <updated>2026-12-30</updated>
   <genre>Co-op Puzzle Platformer</genre>
   <players min="1" max="4"/>
   <description>Four little rocks. One missing friend. Split up to solve a mountain of puzzles, or jump straight into a quick arcade round.</description>

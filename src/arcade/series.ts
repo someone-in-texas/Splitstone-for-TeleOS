@@ -129,6 +129,7 @@ abstract class Series<T extends Court | Roof> {
       if (d) {
         this.row = wrap(this.row + d, this.choices.length)
         a.ui('move')
+        return
       }
       if (k & K.a)
         switch (this.choices[this.row]) {

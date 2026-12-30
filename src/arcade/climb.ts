@@ -46,7 +46,7 @@ function rise(g: Run, r: Body, perfect: boolean, pound: boolean) {
     if (n % (a.twist === Rule.shuffle ? 2 : 5) === 0 && a.steps[1 - lane] === n) {
       a.swapped = !a.swapped
       next = lane
-      g.say('Lead change!  Keep climbing.', 65)
+      g.say('Lead change!  ' + 'AB'[next] + ' climbs again.', 65)
     }
     a.lifts[next] = a.steps[next] + 1
   }
@@ -159,7 +159,11 @@ export const climb: Mechanism = {
       p = ledge(a, lane, a.lifts[lane], g.w.t)
     if (c.landed && Math.abs(r.y - p.y) < 1 && near(r, p.x, p.half + 6) && g.crew.owner(r.id) >= 0) {
       if (a.twist !== Rule.chain || c.slam) rise(g, r, c.slam || Math.abs(p.x - r.x) < 8, c.slam)
-      else g.say('Jump and pound with {hit} to pass the lift.', 84)
+      else
+        g.say(
+          ['Jump and pound with {hit} to pass the lift.', 'Jump again. Tap {hit} above the lit stone.'],
+          84,
+        )
     }
     // Friends can end up on the same ridge after switching or a disconnect.
     // A single pass covers the empty ridge without taking anyone's rock.

@@ -234,7 +234,8 @@ func require(_ yes: Bool, _ text: String) throws {
         // Return to camp and open Players using only the first controller.
         try await tap(s,16)
         try await tap(s,4096)
-        for _ in 0..<3 { try await tap(s,8) }
+        // Left from Return wraps to TeleOS controllers, the last available item.
+        try await tap(s,1)
         try await tap(s,16)
         try await wait("controller manager"){controllers}
         let doc = s.view

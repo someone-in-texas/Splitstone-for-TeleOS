@@ -1,10 +1,159 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../tools/canvas.mjs'
-import { Ink } from '../src/art/ink.ts'
+import { Ink, colors, GOLD } from '../src/art/ink.ts'
+import { carrySpot, deliveryFront } from '../src/art/arcade.ts'
+import { held } from '../src/arcade/delivery.ts'
+import { Rule } from '../src/arcade/rules.ts'
+import { frame, layout } from '../src/ui/camera.ts'
+import { GameView } from '../src/ui/game.ts'
+import { arcade } from './arc-pilot.mjs'
+import { start } from './pilot.mjs'
 import { K } from '../src/input.ts'
 import { demoArt } from '../src/ui/arcade.ts'
 import { session } from './session.mjs'
+
+function geodePixels(d, x, y, color) {
+  const sample = Buffer.from(d.c.getImageData(Math.round(x) - 9, Math.round(y) - 9, 19, 19).data)
+  const rgb = parseInt(colors[color].slice(1) + 'ff', 16)
+  let total = 0
+  for (let i = 0; i < sample.length; i += 4) if (sample.readUInt32BE(i) === rgb) total++
+  return total
+}
+test('A catch attaches to the live hand immediately and stays visible throughout assisted split-screen jumps', () => {
+  for (const seats of [
+    [0, 1],
+    [0, 1, 2],
+    [0, 1, 2, 3],
+  ])
+    for (const twist of [Rule.classic, Rule.air]) {
+      const p = arcade(0, seats, 3, false, twist)
+      const { g } = p,
+        r = p.r()
+      g.party[0].look = { ...g.party[0].look, shape: 7, hat: 25 }
+      g.opt.assist = 2
+      p.until(() => held(g, r))
+      const load = held(g, r)
+      const d = new Ink(640, 360),
+        pane = layout(g)[0]
+      const hand = carrySpot(g, r)
+      assert.ok(Math.abs(hand.x - r.x) >= 27)
+      const snapshot = structuredClone(load)
+      deliveryFront(d, g, r.lane, g.w.t)
+      assert.ok(geodePixels(d, hand.x, hand.y, load.color) > 55)
+      assert.deepEqual(load, snapshot)
+      const view = new GameView()
+      let camera
+      for (let i = 0; i < 76; i++) {
+        p.tick(K.a)
+        camera = frame(g, pane, camera)
+        const { x, y } = carrySpot(g, r)
+        assert.ok(y - camera.y >= 42 && y - camera.y < pane.h - 11)
+        if (i % 5 === 0) {
+          view.render(d, g)
+          // Even allowing for camera smoothing, the core is still visible.
+          assert.ok(
+            geodePixels(d, x - camera.x, y - camera.y, load.color) > 45,
+            [seats, twist, i].join(' / '),
+          )
+        }
+      }
+      assert.ok(r.ground)
+    }
+})
+
+test('A geode switches hands beside a wall or another courier, with room for both loads', () => {
+  const { g } = arcade(0, [0, 1, 2, 3])
+  const [a, , b] = g.w.rocks
+  g.arc.loads = [{ held: a.id }, { held: b.id }]
+  a.x = 15
+  a.face = -1
+  assert.ok(carrySpot(g, a).x > a.x)
+  a.x = 110
+  b.x = 165
+  a.face = 1
+  b.face = -1
+  assert.ok(carrySpot(g, a).x < a.x)
+  assert.ok(carrySpot(g, b).x > b.x)
+  b.x = g.def.length - 15
+  b.face = 1
+  assert.ok(carrySpot(g, b).x < b.x)
+})
+
+test('A delivery at either wall keeps its chute arrow inside the deck', () => {
+  const { g, r } = arcade(0, [0, 1, 2, 3], 3, true, Rule.chain)
+  const d = new Ink(g.def.length, 180)
+  g.w.rocks[2].x = 160
+  g.arc.loads = [{ held: r().id, lane: r().lane, id: 1, color: 0 }]
+  for (const face of [-1, 1]) {
+    r().face = face
+    r().x = face < 0 ? 41 : g.def.length - 41
+    const { x, y } = carrySpot(g, r())
+    assert.equal(x, face < 0 ? 13 : g.def.length - 13)
+    d.clear()
+    deliveryFront(d, g, r().lane, 0)
+    const arrow = Buffer.from(d.c.getImageData(x - face * 11 - 4, y - 13, 9, 10).data)
+    assert.ok(arrow.includes(Buffer.from(GOLD.slice(1) + 'ff', 'hex')))
+  }
+})
+
+test('A parcel lifted above a crowded hand stays below the split border and clear of the name', () => {
+  const seats = [0, 1, 2, 3]
+  for (const p of [start('river.sluice', seats), arcade(0, seats, 3, true, Rule.air)]) {
+    const { g } = p,
+      [, r, , buddy] = g.w.rocks
+    g.opt.assist = 2
+    g.opt.large = true
+    for (const q of g.party) q.look = { ...q.look, shape: 7, hat: 25 }
+    r.x = 15
+    r.face = -1
+    buddy.x = 61
+    if (g.arc) {
+      g.arc.wait = 400
+      g.arc.loads = [{ color: 0, held: r.id, x: r.x, y: 81, lane: r.lane, pipe: 0, id: 1 }]
+    } else Object.assign(g.w.parcel, { holder: r.id, lane: r.lane, t: 90, shape: 0 })
+    g.say('New cart positions! Match the symbols.')
+    p.tick([0, K.a, 0, K.a], g.arc ? 32 : 24)
+    const spot = carrySpot(g, r)
+    assert.equal(spot.x, r.x)
+    const d = new Ink(640, 360)
+    new GameView().render(d, g)
+    for (const pane of layout(g).filter((p) => g.w.rocks[p.id].lane === r.lane)) {
+      const cam = frame(g, pane)
+      assert.ok(Math.round(spot.y) - cam.y >= (pane.y ? 33 : 22))
+      assert.ok(geodePixels(d, pane.x + spot.x - cam.x, pane.y + spot.y - cam.y, 0) > 60)
+    }
+  }
+})
+
+test('Arcade notices and spare portraits never obscure the split-screen clock or score', () => {
+  const d = new Ink(640, 360)
+  for (const seats of [
+    [0, 1],
+    [0, 1, 2],
+    [0, 1, 2, 3],
+  ]) {
+    const { g } = arcade(0, seats)
+    g.opt.large = true
+    g.arc.remaining = 505
+    g.arc.score = 54230
+    g.arc.flash = 12
+    g.arc.lastBy = 1
+    g.arc.lastPoints = 125
+    const score = () => {
+      new GameView().render(d, g)
+      return Buffer.from(d.c.getImageData(30, 169, 300, 22).data)
+    }
+    g.say('Cart swap!  Check the flags.')
+    const before = score()
+    g.say('New cart positions! Match the symbols.')
+    assert.ok(before.equals(score()))
+    if (seats.length === 2) {
+      g.clearNotice()
+      assert.ok(before.equals(score()))
+    }
+  }
+})
 
 test('The Arcade demos keep the chute, jump and tall hats inside all three windows', () => {
   const { app } = session()

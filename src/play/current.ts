@@ -139,13 +139,20 @@ export const current: Mechanism = {
       w.delay = legTicks
     } else {
       w.step = 0
-      if (arrived) g.solve('All piers lit!', def.stage === 9 ? 230 : 165)
+      if (arrived)
+        g.solve(
+          ['All piers lit!', 'Return route complete!', 'Every bend lit up!'][def.stage - 7],
+          def.stage === 9 ? 230 : 165,
+        )
       else {
         w.delay = 200
         g.fx('no')
         g.say(
           pier === chart.star
-            ? 'At the star too soon. Visit the dark piers first.'
+            ? [
+                'At the star too soon. Visit the dark piers first.',
+                'Save the star for last. Light every pier.',
+              ]
             : 'Loop at ' + pierName(chart, pier) + '. Try a different turn.',
           155,
         )

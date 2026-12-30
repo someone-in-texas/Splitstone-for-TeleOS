@@ -8,6 +8,11 @@ import { session } from './session.mjs'
 import { K } from '../src/input.ts'
 import { discovered, notes } from '../src/ui/journal.ts'
 import { lines } from '../src/art/type.ts'
+test('Each unfinished field note has a distinct clue that fits the right page', () => {
+  assert.equal(new Set(notes.map((n) => n.clue)).size, notes.length)
+  for (const [i, note] of notes.entries())
+    assert.ok(lines('Stage ' + (i + 1) + '   •   ' + note.clue, 213, 1.5).length <= 7, note.title)
+})
 test('Discoveries, not the stage number, open pages. Each page has its own playable study.', () => {
   const s = session()
   s.campaign('graphite', 'river.mill')

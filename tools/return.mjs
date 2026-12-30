@@ -57,6 +57,7 @@ for (const n of [9, 8, 7]) {
   menuMark('page-' + n)
 }
 press(K.b)
+press(K.left)
 press(K.up)
 press(K.a)
 assert.equal(app.camp.page, 'map')

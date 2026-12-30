@@ -1,7 +1,7 @@
 import { Files, journey, decode, maxBytes, type Journey, type Slot } from './saves.ts'
 import { type Input, K } from './input.ts'
 import { NameBox } from './ui/name.ts'
-import { move, horizontal, vertical } from './ui/panels.ts'
+import { move, moveGrid } from './ui/panels.ts'
 import { wrap } from './util.ts'
 import type { App } from './app.ts'
 export type LibraryMode = 'grid' | 'name' | 'manage' | 'erase' | 'preview' | 'eraseAgain'
@@ -217,8 +217,7 @@ export class Library {
       return
     }
     if (this.mode === 'grid') {
-      this.slot =
-        wrap((this.slot % 3) + horizontal(f), 3) + 3 * wrap(Math.floor(this.slot / 3) + vertical(f), 2)
+      this.slot = moveGrid(this.slot, f, 3, 2)
       if (f.press & (K.a | K.hit)) {
         if (f.press & K.a && !this.rows[this.slot].data && !this.rows[this.slot].damaged) {
           this.mode = 'name'

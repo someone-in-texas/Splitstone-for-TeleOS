@@ -1,5 +1,30 @@
 import type { Hero } from './world.ts'
 
+// The bonus is the same in every room. The caption recalls the local route.
+const amber: Record<string, string> = {
+  'river.catch': 'Every amber fleck!',
+  'river.skips': 'Amber trail complete!',
+  'river.mill': 'All the mill’s amber!',
+  'river.wagon': 'Every fleck aboard!',
+  'pipes.quarry': 'Quarry picked clean!',
+  'pipes.hollow': 'All the amber in both shafts!',
+  'invoice.convey': 'Every fleck delivered!',
+  'invoice.archive': 'All amber accounted for!',
+  'carbon.print': 'A full set of flecks!',
+  'carbon.offcut': 'Every last offcut!',
+  'night.platform': 'All the platform amber!',
+  'gallery.shutters': 'Amber collection complete!',
+  'karst.steps': 'Every fleck on the steps!',
+  'karst.rafts': 'Both banks swept clean!',
+  'karst.glass': 'All the garden amber!',
+  'post.shelves': 'Every shelf searched!',
+  'post.rafts': 'All the amber in the post!',
+  'spring.moss': 'Every fleck in the moss!',
+  'spring.pipes': 'All four fountains swept!',
+  'spring.crown': 'Every fleck on the mountain!',
+}
+export const amberBonus = (id: string) => (amber[id] ?? 'Every amber fleck!') + '   +15 XP'
+
 // The script addresses cast members and stable rock IDs, never the
 // player's editable name. A saved bubble also keeps its original text.
 export const cast = {
@@ -224,13 +249,306 @@ export const script = {
   ],
 } as const satisfies Record<string, readonly (readonly [Role | 'lead', string])[]>
 export type SceneId = keyof typeof script
-export function dialogue(id: SceneId, party: Hero[], lead: number): Bubble[] {
-  return script[id].map(([who, text], index) => {
+
+// A second reading uses the original cast, cues and number of lines.
+// A missing speech or an extra button press is a type error.
+type Reading<T extends readonly unknown[]> = { [I in keyof T]: string }
+export const readings: { [Id in SceneId]: Reading<(typeof script)[Id]>[] } = {
+  'river.island': [
+    ['Is that your island?', 'Part of it.', 'Where’s the rest?', 'Take a look under your feet.'],
+    ['Did you grow up here?', 'Right on that island.', 'It looks tiny.', 'We were both bigger then.'],
+  ],
+  'river.claw': [
+    ['A stone with perfect pitch! I have just the case for you.'],
+    ['Hold that note, little specimen. I need to measure it.'],
+  ],
+  'river.tag': [
+    ['V. Venn  /  Private Collection. Fragile. Hums in transit.'],
+    ['Deliver to V. Venn’s Private Collection. If the box sings, leave it shut.'],
+  ],
+  'intro.river.sluice': [
+    ['Pip’s seedpods went straight down that chute.', 'Three witnesses. All asking for breakfast.'],
+  ],
+  'intro.pipes.quarry': [
+    [
+      'Do all your columns come with corners?',
+      'They cracked that way as the lava cooled and shrank.',
+      'I’d count them with you, but my tuning fork’s on the far one. Could you fetch it?',
+    ],
+  ],
+  'pipes.fork': [
+    ['That’s my fork! Give those organ keys a good thump. They’ll bring the lift up.'],
+    ['Hear that? The lift’s in tune. Now jump on the organ keys!'],
+  ],
+  'intro.invoice.press': [
+    [
+      'Any experience operating a large stamp?',
+      'We’ve been on the other end of one.',
+      'Good enough. Mind the handle.',
+    ],
+  ],
+  'intro.invoice.copies': [
+    [
+      'Two copies. Two different addresses. One very busy forger.',
+      'Better get that crystal off the paperwork.',
+    ],
+  ],
+  'invoice.list': [
+    [
+      'P. Stone. Rerouted to PRIVATE COLLECTION. Four signatures and a dent.',
+      'That’s Pip’s handwriting. We’d better hurry.',
+    ],
+  ],
+  'invoice.destination': [['The new address is a private gallery. I’d know Venn’s stamp anywhere.']],
+  'invoice.arrow': [['OVER HERE →   P.S. Passenger list tasted awful. There’s a spare.']],
+  'invoice.payment': [
+    ['Just one shipment! Accounts will be delighted. They can have half their money back.'],
+  ],
+  'intro.carbon.soot': [
+    [
+      'I lent Pip a pencil this long. It came back as a rubbing.',
+      'Take it. You’ll need it at the shutter. Keep an eye out for the rest of the pencil.',
+    ],
+  ],
+  'intro.carbon.prism': [
+    [
+      'A little chipped stone tapped all the way down my chute.',
+      'Get it moving again and I’ll slip you through the back of a case.',
+    ],
+  ],
+  'diamond.pella': [['That chip goes right through to the hollow inside. I bet that geode rings!']],
+  'carbon.conducts': [
+    [
+      'Two fine samples of carbon.',
+      'Why does only the pencil start the motor?',
+      'The atoms fit together differently. In graphite, electrons can travel along the sheets.',
+      'I’ll take a dozen pencils.',
+    ],
+  ],
+  'intro.night.first': [
+    [
+      'Diamonds on the first local. Lost passengers on the second. Which are you?',
+      'How much for a ticket on each?',
+    ],
+  ],
+  'night.station': [
+    ['Correction. This train now terminates at THE RIVER. Please keep PIP away from the sign.'],
+    ['Next stop, THE RIVER. Would passenger PIP please return the destination board?'],
+  ],
+  'night.change': [
+    ['All change! Brake crews, take the points. Points crews, take the brakes.'],
+    ['Swap posts! If you had the brakes, work the points. Everyone else, brakes!'],
+  ],
+  'intro.gallery.cases': [
+    [
+      'Four river stones. A complete set.',
+      'Count again. The fifth one’s been here all along.',
+      'I got the screws loose! Look for the inspection marks.',
+    ],
+  ],
+  'intro.gallery.sorter': [
+    [
+      'Everything that enters my sorter comes out in its proper place.',
+      'Does the soup spoon know it lives with the forks?',
+    ],
+  ],
+  'gallery.question': [
+    [
+      'All that tapping meant “let me out”?',
+      'I scratched it on the glass.',
+      'Oh. I gave the lettering its own little plaque.',
+    ],
+  ],
+  'encore.rest': [
+    ['Can we sit here till sunset?', 'Which one?'],
+    ['Do you have plans for tomorrow?', 'I was thinking of getting a little rounder.'],
+  ],
+  'encore.knocks': [
+    [
+      'Pip, are you playing another verse?',
+      'Both hands in the air. See?',
+      'Those knocks came from under the river!',
+    ],
+  ],
+  'karst.knocks': [
+    [
+      'Six knocks again. Right below us.',
+      'Try ringing this bell.',
+      'That’s the plug in a drain.',
+      'Well, pull it and see who answers.',
+    ],
+  ],
+  'karst.boat': [
+    [
+      'There’s a letter tucked into this paper boat.',
+      '“To the Mountain.” No house number?',
+      'Listen by the crack. The knocking’s louder here.',
+    ],
+  ],
+  'karst.well': [
+    [
+      'A fork fell in here once. I found it in a spring a mile away.',
+      'How did you know it was yours?',
+      'It was still playing my note. Keep those pumps going!',
+    ],
+  ],
+  'karst.route': [
+    [
+      'Who’s the letter for, Pip?',
+      '“To whoever’s knocking. Expect company.”',
+      'Light every pier so they can follow us.',
+    ],
+  ],
+  'karst.rain': [
+    [
+      'Those drops sound just like the knocks!',
+      'Strike one here. Look across for the sign that tells you which drop comes next.',
+    ],
+  ],
+  'karst.door': [
+    [
+      'It says POST on the glass.',
+      'Pip, you’d fit right through that slot.',
+      'No more shipping Pip. We’re using the door.',
+    ],
+  ],
+  'karst.purl': [
+    [
+      'Six knocks means registered mail! I was about to leave a slip.',
+      'Did my letter get through?',
+      'My very first! Purl, postmaster. Any chance you could sign for a mountain?',
+      'Pass the pen.',
+    ],
+  ],
+  'post.returns': [
+    [
+      'One invitation to the Lantern Run, addressed to the Mountain. We send one every year.',
+      'Every year it sails back to my desk.',
+      'That whole inlet is full of invitations!',
+      'I’ve been at this desk a long time.',
+    ],
+  ],
+  'post.shelves': [
+    [
+      'Purl, let’s see the address on the first invitation.',
+      'Top shelf. Look under M.',
+      'For Mountain?',
+      'For Mislaid.',
+    ],
+  ],
+  'post.date': [
+    [
+      'What year did you send this?',
+      'The date’s carved under the desk.',
+      'Right next to the fossil of your predecessor.',
+    ],
+  ],
+  'post.address': [
+    ['The Mountain in one picture, its front step in the other.', 'The ink’s faded. Let’s print them again.'],
+  ],
+  'post.mountain': [
+    [
+      'That doorstep! We play catch on it!',
+      'Our island used to be the Mountain?',
+      'The river carried a little away each year.',
+      'Purl, I think some of your guests beat us here.',
+    ],
+  ],
+  'post.ink': [
+    [
+      'Where do I send the rest?',
+      'How many pebbles can you count on that gravel bar?',
+      'I’d better open the big jar of ink.',
+    ],
+  ],
+  'post.seal': [
+    [
+      'Read me that address one last time.',
+      'To Every Pebble on Both Banks of the River.',
+      'Save a few for the ones still swimming.',
+    ],
+  ],
+  'post.invite': [
+    [
+      '“One light per guest. Kindly arrive a little bit hungry.”',
+      'Only a little?',
+      'I ordered supper for one mountain.',
+    ],
+  ],
+  'spring.moss': [
+    [
+      'That patch of sun is where the stream comes out again.',
+      'I used to see the island from that spring!',
+      'The river’s moved. Time to redraw the postal route.',
+    ],
+  ],
+  'spring.pipes': [
+    ['Four pumps to get these boats afloat!', 'Why’s the water coming back this way?', 'Return post.'],
+  ],
+  'spring.crown': [['The hillside’s covered in tiny envelopes!', 'Quick, grab one before it sails past!']],
+  'spring.replies': [
+    [
+      '“Dear Postmaster, I meet nearly all the requirements.”',
+      '“Would you admit one non-pebble? Sincerely, Vera Venn.”',
+      'Look, she put the return postage on her hat.',
+    ],
+  ],
+  'spring.bells': [['Replies coming down both streams at once!', 'Better ring both sets of bells!']],
+  'spring.arrival': [
+    [
+      'Which pile does Vera Venn go in?',
+      'G for Guest. Right up front.',
+      'I’ve always wondered what it feels like to be filed.',
+    ],
+  ],
+  'spring.parade': [
+    [
+      'Five sheets, five lights. That’s the lot.',
+      'This one’s yours, Purl.',
+      'I’ve never left the desk for the Run.',
+      'Room for two on mine. Hop in.',
+    ],
+  ],
+  'spring.supper': [
+    [
+      'Same time next year?',
+      'Six knocks and we’ll be here.',
+      'Or ring the bell. I’m putting one in upstairs.',
+    ],
+    ['How shall I reach you next year?', 'Six knocks on the riverbed.', 'Better yet, come up for supper.'],
+  ],
+}
+
+export function dialogue(id: SceneId, party: Hero[], lead: number, visit = 0): Bubble[] {
+  const take = visit % (readings[id].length + 1)
+  const alternate = readings[id][take - 1]
+  const prefix = take ? id + '.v' + take : id
+  return script[id].map(([who, original], index) => {
+    const text = alternate?.[index] ?? original
     const role = who === 'lead' ? lead : who
     const speaker = typeof role === 'number' ? party[role].name : cast[role]
-    return { line: id + '.' + index, role, speaker, text }
+    return { line: prefix + '.' + index, role, speaker, text }
   })
 }
+
+export type Notice = string | readonly [string, ...string[]]
+// Share counters across rooms and retries in one file session. Saved
+// conversations keep their exact words, and puzzle seeds stay independent.
+export class Story {
+  private visits = new Map<string, number>()
+  private next(key: string, first = 0) {
+    const count = this.visits.get(key) ?? first
+    this.visits.set(key, count + 1)
+    return count
+  }
+  chat(id: SceneId, party: Hero[], lead: number, replay: boolean) {
+    return dialogue(id, party, lead, this.next(id, replay ? 1 : 0))
+  }
+  notice(s: Notice) {
+    return typeof s === 'string' ? s : s[this.next(s[0]) % s.length]
+  }
+}
+
 export function validBubble(v: Record<string, unknown>) {
   const { role, line } = v
   return (

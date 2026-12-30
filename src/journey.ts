@@ -4,6 +4,7 @@ import { parts } from './looks.ts'
 import { freezeRoom, type Journey, type Route, type Files } from './saves.ts'
 import { findRoom } from './play/levels.ts'
 import type { Run } from './play/run.ts'
+import { Story } from './play/story.ts'
 import { copy } from './util.ts'
 export const add = <T>(xs: T[], x: T) => {
   if (!xs.includes(x)) xs.push(x)
@@ -24,6 +25,7 @@ export class Expedition {
   variant = 0
   prize = ''
   replayRoute: Route = ''
+  readonly story = new Story()
   constructor(slot: number, f: Journey, storage: Files) {
     this.slot = slot
     this.f = copy(f)

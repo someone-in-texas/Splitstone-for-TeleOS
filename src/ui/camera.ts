@@ -1,5 +1,7 @@
 import type { Run } from '../play/run.ts'
 import { clamp } from '../util.ts'
+import { held } from '../arcade/delivery.ts'
+import { carrySpot } from '../art/arcade.ts'
 
 export type Pane = {
   x: number
@@ -84,11 +86,26 @@ export function frame(g: Run, p: Pane, prior?: Camera): Camera {
   const snap = !prior || prior.id !== p.id || g.opt.reduceMotion
   const smooth = snap ? target : clamp(prior.left + (target - prior.left) * 0.14, target - 16, target + 16)
   // Even after a sudden rescue or a cohort change, keep the feet in frame.
-  const left = clamp(smooth, last + 15 - width, first - 15)
+  const courier = def.kind === 'delivery' || def.kind === 'send'
+  const margin = courier ? 24 : 15
+  const left = clamp(smooth, last + margin - width, first - margin)
   const rise = Math.round(g.arc?.rise[r.lane] || 0)
   const level = 136 - height * 0.73
   const high = p.shared ? Math.min(...w.rocks.map((q) => q.y)) : r.y
-  const goal = g.arc ? 0 : Math.min(0, high - 72 - level)
-  const lift = snap ? goal : clamp(prior.lift + (goal - prior.lift) * 0.2, goal - 19, goal + 19)
+  let goal = g.arc ? 0 : Math.min(0, high - 72 - level)
+  if (courier) {
+    // A parcel can ride above the hat if both hands are blocked. Include
+    // both couriers in the shot, but keep the ground visible on normal hops.
+    const inset = p.h === 360 ? 54 / p.s : p.mini ? 21 / p.s : p.y === 180 ? 16 : 5
+    for (const q of w.rocks) {
+      if (q.lane !== r.lane || q.x < left - 18 || q.x > left + width + 18) continue
+      goal = Math.min(goal, q.y - 55 - inset - level)
+      if (g.arc ? held(g, q) : w.parcel.holder === q.id)
+        goal = Math.min(goal, carrySpot(g, q).y - 17 - inset - level)
+    }
+  }
+  const lift = snap
+    ? goal
+    : clamp(prior.lift + (goal - prior.lift) * 0.2, goal - 19, goal + (courier ? 0 : 19))
   return { left, lift, id: p.id, x: Math.round(left), y: Math.round(level + lift) - rise, rise }
 }

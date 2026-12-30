@@ -14,8 +14,8 @@ import { prefKey } from '../saves.ts'
 import { Ink, PALE, GOLD, IVORY, MINT, colors } from '../art/ink.ts'
 import { text, fit, block, plate } from '../art/type.ts'
 import { wrap, clamp } from '../util.ts'
-import { backdrop, heading, vertical, horizontal, footer, button, onOff, ticket } from './panels.ts'
-import { rock } from '../art/rock.ts'
+import { backdrop, heading, vertical, horizontal, move, footer, button, onOff, ticket } from './panels.ts'
+import { portraitScale, rock } from '../art/rock.ts'
 type Tab = 'Controls' | 'Audio' | 'Access' | 'Remap' | 'Players'
 const pages: Tab[] = ['Controls', 'Audio', 'Access', 'Remap', 'Players']
 const alternate = [
@@ -61,8 +61,15 @@ export class OptionsPanel {
   }
   private playerMenu(a: App) {
     const overview =
-      a.series(this.from) || this.from === 'club' ? [] : [a.crew.overview ? 'Normal view' : 'Four views']
+      this.from === 'pause' && a.run && !a.run.logic.drive
+        ? [a.crew.overview ? 'Normal view' : 'Four views']
+        : []
     return ['Return', 'Leave my rock', ...overview, 'TeleOS controllers']
+  }
+  private enabled(a: App, item: string) {
+    if (item === 'Leave my rock') return a.crew.count > 1
+    if (item === 'TeleOS controllers') return !!globalThis.window?.TeleOS?.showControllers
+    return true
   }
   private save(a: App) {
     a.files.write(prefKey, JSON.stringify({ version: 1, ...a.opt }))
@@ -87,8 +94,10 @@ export class OptionsPanel {
       a.ui('back')
       return
     }
-    if (key & (K.prev | K.next)) {
-      this.tab = wrap(this.tab + (key & K.prev ? -1 : 1), pages.length)
+    const stepTab =
+      key & K.prev ? -1 : key & K.next ? 1 : tab === 'Controls' ? move(f) || Number(!!(key & K.a)) : 0
+    if (stepTab) {
+      this.tab = wrap(this.tab + stepTab, pages.length)
       this.row = 0
       this.selected = -1
       a.ui('move')
@@ -96,10 +105,9 @@ export class OptionsPanel {
     }
     const x = horizontal(f),
       y = vertical(f)
-    if (tab !== 'Controls' && (y || (x && (tab === 'Players' || tab === 'Remap')))) a.ui('move')
-    if (tab === 'Controls') {
-      if (key & K.a) this.tab = 1
-    } else if (tab === 'Players') {
+    if (tab === 'Controls') return
+    if (tab !== 'Players' && (y || (x && tab === 'Remap'))) a.ui('move')
+    if (tab === 'Players') {
       for (const guest of a.crew.people) {
         if (guest !== seat && pads[guest].press & K.menu) {
           a.crew.leave(guest)
@@ -108,19 +116,31 @@ export class OptionsPanel {
         }
       }
       const menu = this.playerMenu(a)
-      this.row = wrap(this.row + y + x, menu.length)
+      const step = move(f)
+      if (step) {
+        const start = this.row
+        do this.row = wrap(this.row + step, menu.length)
+        while (!this.enabled(a, menu[this.row]))
+        if (this.row !== start) a.ui('move')
+        return
+      } else if (!this.enabled(a, menu[this.row])) {
+        this.row = 0
+        return
+      }
       if (key & K.a) {
-        if (this.row === 0) a.enter(this.from)
-        if (this.row === 1 && a.crew.count > 1) {
+        const item = menu[this.row]
+        if (item === 'Return') a.enter(this.from)
+        else if (item === 'Leave my rock') {
           a.crew.leave(seat)
           a.rosterChanged()
-        }
-        if (this.row === menu.length - 1) window.TeleOS?.showControllers?.()
-        else if (this.row === 2) a.crew.overview = !a.crew.overview
+          this.row = 0
+        } else if (item === 'TeleOS controllers') globalThis.window?.TeleOS?.showControllers?.()
+        else a.crew.overview = !a.crew.overview
         a.ui('select')
       }
     } else if (tab === 'Remap') {
-      this.row = wrap(this.row + y + x, padActions.length + 1)
+      this.row = wrap(this.row + move(f), padActions.length + 1)
+      if (x || y) return
       if (key & K.a) {
         if (this.row === padActions.length) {
           o.mapping = [...defaultMap]
@@ -140,6 +160,7 @@ export class OptionsPanel {
       const audio = tab === 'Audio',
         n = audio ? 4 : choices.length - 4
       this.row = wrap(this.row + y, n)
+      if (y) return
       const entry = choices[this.row + (audio ? 0 : 4)]
       const [k] = entry
       const step = x || Number(!!(f.press & K.a))
@@ -204,7 +225,8 @@ export class OptionsPanel {
           on = id >= 0
         ticket(d, x, 99, 126, 105, on, colors[id] || GOLD)
         if (on) {
-          rock(d, a.party[id].look, x + 63, 157, t, 'idle', 1, 1.24)
+          const look = a.party[id].look
+          rock(d, look, x + 63, 157, t, 'idle', 1, portraitScale(look, 52, 1.24))
           fit(d, 'P' + (i + 1) + '   ' + a.party[id].name, x + 63, 165, 107, colors[id], 1.5, 'center')
         } else text(d, 'Seat ' + (i + 1), x + 63, 135, PALE, 1.5, 'center')
         fit(
@@ -235,8 +257,7 @@ export class OptionsPanel {
           s,
           this.row === i,
           1.5,
-          (i === 1 && a.crew.count < 2) ||
-            (i === menu.length - 1 && (typeof window === 'undefined' || !window.TeleOS?.showControllers)),
+          !this.enabled(a, s),
         ),
       )
       text(d, 'Confirm to join. Guests can press Menu to leave.', 320, 280, PALE, 1.5, 'center')
@@ -284,8 +305,12 @@ export class OptionsPanel {
       d,
       key(
         tab === 'Controls'
-          ? '{prev} {next} Tabs    {hit} Pocket guide    {b} Back'
-          : '{prev} {next} Tabs    ↑ ↓ Select    {a} Change    {b} Back',
+          ? '← → or {prev} {next} Tabs    {hit} Pocket guide    {b} Back'
+          : tab === 'Players'
+            ? '{prev} {next} Tabs    ← → Select    {a} Choose    {b} Back'
+            : tab === 'Remap'
+              ? '{prev} {next} Tabs    ↑ ↓ Select    {a} Choose    {b} Back'
+              : '{prev} {next} Tabs    ↑ ↓ Select    ← → Change    {b} Back',
       ),
     )
   }

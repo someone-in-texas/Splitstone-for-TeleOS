@@ -69,7 +69,7 @@ test('Exactly six named files, no campaign writes from arcade or wardrobe', () =
   assert.ok(io.getItem(arcadeKey))
   press(K.b)
   press(K.b)
-  press(K.right)
+  assert.equal(a.index, 1)
   press(K.right)
   press(K.a)
   assert.equal(a.mode, 'closet')

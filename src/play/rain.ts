@@ -63,7 +63,14 @@ export const rain: Mechanism = {
     }
     if (!q.ready) {
       w.target[pair] = Math.min(3, w.target[pair] + 1)
-      g.say('Strike as the drop passes overhead.', 79)
+      g.say(
+        [
+          'Strike as the drop passes overhead.',
+          'Right bell! Tap {hit} when the drop lines up.',
+          'Wait for the drop above you, then tap {hit}.',
+        ],
+        79,
+      )
       g.fx('no', r)
       return
     }
@@ -94,7 +101,10 @@ export const rain: Mechanism = {
       !w.slots[2] &&
       !w.slots[3]
     )
-      g.solve('Every bell ringing!', def.lanes === 4 ? 225 : 145)
+      g.solve(
+        ['Every bell ringing!', 'The ink is flowing!', 'Both duets complete!'][def.stage - 7],
+        def.lanes === 4 ? 225 : 145,
+      )
   },
   help(g) {
     let q = shower(g, 0)

@@ -1,6 +1,6 @@
 import { purl } from './purl.ts'
 import { Ink, NIGHT, GOLD, IVORY, MINT, SURF, ROSE, gleam, emblem } from './ink.ts'
-import { headroom, pip, rock } from './rock.ts'
+import { portraitScale, pip, rock } from './rock.ts'
 import { cast, type Bubble, type Role } from '../play/story.ts'
 import type { Hero } from '../play/world.ts'
 
@@ -364,7 +364,7 @@ export function portrait(d: Ink, id: Role | undefined, party: Hero[], t: number)
   if (typeof id === 'number') {
     // Leave room for even the chef's toque on a tower of pebbles.
     const look = party[id].look,
-      scale = Math.min(1, 42 / headroom(look))
+      scale = portraitScale(look, 42)
     rock(d, look, 24, 44, t, t > 0 && t < 17 ? 'wave' : 'idle', 1, scale)
   } else if (id === 'pip') {
     pip(d, 22, 36, t, t > 0 && t < 17 ? 'wave' : 'idle', 1.29)

@@ -5,7 +5,7 @@ import { level, type Journey } from '../saves.ts'
 import { findRoom } from '../play/levels.ts'
 import type { App } from '../app.ts'
 import { backdrop, heading, ticket, footer, button } from './panels.ts'
-import { rock } from '../art/rock.ts'
+import { portraitScale, rock } from '../art/rock.ts'
 import { windowed } from '../files-ui.ts'
 import { pad } from '../util.ts'
 export function card(
@@ -38,7 +38,8 @@ export function card(
   }
   fit(d, f.name, x + 34, y + 10, 142, on ? GOLD : IVORY, 1.5)
   d.r(x + 9, y + 64, 169, 3, '#544167')
-  for (let i = 0; i < 4; i++) rock(d, f.party[i].look, x + 32 + 40 * i, y + 64, t + i * 26, 'idle', 1, 0.86)
+  for (const [i, { look }] of f.party.entries())
+    rock(d, look, x + 32 + 40 * i, y + 64, t + i * 26, 'idle', 1, portraitScale(look, 38, 0.86))
   const room = findRoom(f.node)!
   const time = Math.floor(f.ticks / 216000) + 'h ' + pad((f.ticks / 3600) % 60) + 'm'
   const second = room.stage > 6

@@ -1,6 +1,6 @@
-# Verifying Splitstone 1.3.1
+# Verifying Splitstone 1.3.2
 
-For a TeleOS update, start with a disposable 1.3.0 installation. Confirm that 1.3.1 is offered once, and that a later README edit at 1.3.1 leaves the console up to date. Reopen the same six campaign slots and check the saved route, party, XP and Puzzle Club on both devices. Check cancellation before replacing a file.
+For a TeleOS update, start with a disposable 1.3.1 installation. Confirm that 1.3.2 is offered once, and that a later README edit at 1.3.2 leaves the console up to date. Reopen the same six campaign slots and check the saved route, party, XP and Puzzle Club on both devices. Check cancellation before replacing a file.
 
 This project runs directly from disk. Tests use disposable files, browser profiles and generated controller input. They never need a player’s saved adventures.
 
@@ -33,6 +33,14 @@ npm run test:release -- --native --loopback --profile --album
 - `--profile` uses real animation callbacks and Web Audio. Run it when the machine is otherwise quiet. The browser timings measure refresh cadence and JavaScript callback cost. Display scanout and hardware input lag need a real television.
 
 ## Coverage
+
+The [navigation tests](../tests/navigation.test.mjs) move in all four directions from every cell of the file, naming, camp, perks, board and valve grids. They check wraparound, the visible highlight, diagonal stick and D-pad input, unavailable actions and returning to the home menu. Pressing a direction and Confirm together on a pause menu should move the highlight and leave the game paused.
+
+The [browser controller check](../tools/controls.mjs) reads the gold highlight from the bundled game. From Continue, nudge the stick up and let it wobble near the threshold. The cursor should stay on Route map. A mostly right tilt moves to Save and quit, a mostly down tilt wraps to Field notes and D-pad left returns to Continue.
+
+The [crew tests](../tests/crew.test.mjs) check that waiting companions settle on safe ground, leave parked rocks and parcels alone and ride clear of raised platforms. The [Arcade rendering tests](../tests/arcade-art.test.mjs) check catches, a blocked hand, high jumps and the clock beneath large notices. The [headroom tests](../tests/headroom.test.mjs) compare the pixels below the cart rim while the crew stands and ducks.
+
+The [story tests](../tests/story.test.mjs) check alternate readings against the original speakers and cues, fit the dialogue at large text size and reload a conversation midway through a line sequence. Revisit a scene or reset a room in the same play session to hear a different reading.
 
 [Host tests](../tests/host.test.mjs) cover dialogue, changing leaders, menu ownership, brief taps and transition pixels. [Wardrobe tests](../tests/wardrobe.test.mjs) cover a simultaneous claim, a late fourth player, preview cancellation, locked parts, undo and a favorite cycling off the rack during confirmation. The two-keyboard browser test fits a spare, loads and undoes a favorite, and checks the saved result.
 

@@ -88,10 +88,17 @@ export const proof: Mechanism = {
       w.slots[i] = state ^ 4
     } else if (f.press & K.a) {
       if (!ready(g)) {
-        g.say('Each press needs a rock at the handle.', 111)
+        const missing = w.rocks.find((a) => !station(w, a.lane))!
+        g.say('Press ' + 'ABCD'[missing.lane] + ' needs a rock at the handle.', 111)
         g.fx('no', r)
       } else if (!impression(g).exact) {
-        g.say('Check the middle print. Only one coat on each gold square.', 137)
+        g.say(
+          [
+            'Check the middle print. Only one coat on each gold square.',
+            'Cover all the gold squares. Keep the ink from overlapping.',
+          ],
+          137,
+        )
         g.fx('no', r)
       } else {
         w.delay = 41
@@ -115,7 +122,15 @@ export const proof: Mechanism = {
       g.dirty = true
       g.say('One more picture. Watch for a backward stamp.', 140)
       g.fx('bell')
-    } else g.solve('Special delivery!', g.def.lanes === 4 ? 225 : 155)
+    } else
+      g.solve(
+        g.def.stage === 7
+          ? 'The post office is open!'
+          : g.def.lanes === 4
+            ? 'Sealed for delivery!'
+            : 'Address restored!',
+        g.def.lanes === 4 ? 225 : 155,
+      )
   },
   help(g) {
     const { w, def } = g

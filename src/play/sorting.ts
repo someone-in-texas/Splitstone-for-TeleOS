@@ -286,7 +286,12 @@ export function drawTrace(g: Run, press: number) {
       q.circuit = true
       g.w.step = 2
       g.fx('job', station(g.w, 0), 2, 1)
-      g.say('Click!  Now use the motor lever downstairs.', 186)
+      g.say(
+        g.def.id === 'carbon.interchange'
+          ? 'Line connected! Pull the lever below.'
+          : 'Click!  Now use the motor lever downstairs.',
+        186,
+      )
     } else g.say('A missing contact!   {hit} Undo the last stroke.', 152)
   }
 }
@@ -330,7 +335,12 @@ export const circuit: Mechanism = {
     if (r.lane && near(r, motorX, 30)) {
       if (g.w.power.circuit) {
         g.w.flags.push('found.conductor')
-        g.solve('Relay live. Separate motor supply engaged!', 137)
+        g.solve(
+          g.def.id === 'carbon.interchange'
+            ? 'Junction powered! The line is clear.'
+            : 'Relay live. Separate motor supply engaged!',
+          137,
+        )
       } else {
         g.say('No signal. The upper board needs a continuous trace.')
         g.fx('no')

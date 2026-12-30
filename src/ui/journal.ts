@@ -11,6 +11,7 @@ export const notes = [
   {
     title: 'The wet line',
     id: 'river.mill',
+    clue: 'Watch the wall beside the floating bridge. What does the water leave behind?',
     action: 'Move piston',
     sound: 'splash',
     body: 'The piston pushes water into the lower chamber. The floating bridge rises with the water. After the piston springs back, the wet line on the wall shows us how high the lake reached.',
@@ -18,6 +19,7 @@ export const notes = [
   {
     title: 'Corner count',
     id: 'pipes.quarry',
+    clue: 'Look down at the tops of the stone columns. Do they all have the same number of corners?',
     action: 'Count corners',
     sound: 'thump',
     body: 'Lava shrinks as it cools. Cracks meet and spread into the rock, leaving a forest of stone columns. Count the corners on top. Plenty have six. The next one over has five.',
@@ -25,6 +27,7 @@ export const notes = [
   {
     title: 'One ink spot',
     id: 'invoice.double',
+    clue: 'Find the clerk’s ink spot. Keep one eye on the paper while you turn the crystal.',
     action: 'Turn',
     sound: 'tink',
     body: 'Clear calcite can split light into two rays. In our window, one image of the ink stays still. The other moves when we turn the crystal. Slide it aside to see the single dot on the paper.',
@@ -32,6 +35,7 @@ export const notes = [
   {
     title: 'Carbon twins',
     id: 'carbon.soot',
+    clue: 'Two stones, one motor. Try both samples and listen for the one that starts it.',
     action: 'Swap sample',
     sound: 'spark',
     body: 'Diamond and graphite are both carbon. In graphite, some electrons can move along sheets of atoms. In diamond they are tied up in bonds. Our pencil mark carried the signal that started the motor.',
@@ -39,6 +43,7 @@ export const notes = [
   {
     title: 'A traveling tap',
     id: 'night.echo',
+    clue: 'Tap a rail and listen at the far end. What travels all that way?',
     action: 'Knock',
     sound: 'job',
     body: 'Tap the rail. Its atoms vibrate and set their neighbors moving. The vibration can travel a long way while each atom stays close to home. We drew the wave in slow motion.',
@@ -46,6 +51,7 @@ export const notes = [
   {
     title: 'The fifth note',
     id: 'gallery.sorter',
+    clue: 'Listen to the cases in the gallery. Who answers after all four have rung?',
     action: 'Next note',
     sound: 'call',
     body: 'A resonator responds most strongly near one of its natural frequencies. Each of the four cases rang to a different note. Pip answered with a high D, one octave above our first tap.',
@@ -53,6 +59,7 @@ export const notes = [
   {
     title: 'A hidden stream',
     id: 'karst.rafts',
+    clue: 'Follow the water under the hill. Where might a lost tuning fork come back to the surface?',
     action: 'Trace stream',
     sound: 'splash',
     body: 'Mildly acidic water can dissolve limestone. Over time, cracks widen into caves. Trace a stream through the rock. Where it flows back out onto the surface, we have a spring.',
@@ -60,6 +67,7 @@ export const notes = [
   {
     title: 'The backward F',
     id: 'post.address',
+    clue: 'Compare a stamp with its print. A letter with a long arm makes a good test.',
     action: 'Print',
     sound: 'thump',
     body: 'An inked block prints a mirror image when we lay it face down. Purl carved a backward F to print a forward F. Turn the block and see which way the print turns.',
@@ -67,6 +75,7 @@ export const notes = [
   {
     title: 'Round the bend',
     id: 'spring.moss',
+    clue: 'Look for a sharp corner on a river pebble. Where did all the missing chips go?',
     action: 'Tumble',
     sound: 'roll',
     body: 'Weathering breaks rocks into pieces. Erosion carries them away. As pebbles bump into each other in a stream, chips break off. This wear, called abrasion, can round sharp corners.',
@@ -139,7 +148,7 @@ export class Journal {
     d.r(357, 107, 214, 2, '#b48459')
     const clue = f.reached.includes(id)
       ? 'Complete ' + room.name + ' to finish this sketch.'
-      : 'Look for the next discovery in stage ' + (n + 1) + '. We will fill in the sketch at camp.'
+      : 'Stage ' + (n + 1) + '   •   ' + note.clue
     block(d, got ? note.body : clue, 357, 124, 213, sepia, 1.5, 'left', 11.35)
     const cap = got ? f.name.toUpperCase() + '   /   ' + pad(n + 1) : 'IN THE FIELD'
     fit(d, cap, 357, 256, 178, '#865042', 1)

@@ -165,7 +165,12 @@ function advance(g: Run, lane: number) {
   if (a.relays.every((q) => q.powered)) {
     a.countdown = 101
     scoreEvent(g, 300, rock.id, a.clean)
-    g.say(a.clean ? 'Perfect transmission!   ♪' : 'All towers singing!', 86)
+    g.say(
+      a.clean
+        ? ['Perfect transmission!   ♪', 'Crystal clear!   ♪', 'Every signal on the first try!']
+        : ['All towers singing!', 'The whole valley heard that!', 'Four towers in tune!'],
+      86,
+    )
     g.fx('call', undefined, 4)
   }
 }

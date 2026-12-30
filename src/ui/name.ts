@@ -1,9 +1,8 @@
 import { K, MenuRepeat, type Input } from '../input.ts'
 import { cleanName } from '../saves.ts'
-import { wrap } from '../util.ts'
 import { Ink, IVORY, MINT, NIGHT } from '../art/ink.ts'
 import { plate, fit, width } from '../art/type.ts'
-import { button } from './panels.ts'
+import { button, moveGrid } from './panels.ts'
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 export class NameBox {
   private repeat = new MenuRepeat()
@@ -48,12 +47,7 @@ export class NameBox {
     if (f.press & K.roll) this.lower = !this.lower
     if (f.press & K.next) this.cursor = 39
     if (f.press & K.prev) this.cursor = 0
-    const x = this.cursor % 10,
-      y = Math.floor(this.cursor / 10)
-    if (f.press & 15)
-      this.cursor =
-        10 * wrap(y + (f.press & K.up ? -1 : f.press & K.down ? 1 : 0), 4) +
-        wrap(x + (f.press & K.left ? -1 : f.press & K.right ? 1 : 0), 10)
+    this.cursor = moveGrid(this.cursor, f, 10, 4)
     if (f.press & K.a) {
       if (this.cursor === 39) return this.done()
       if (this.cursor === 38) this.put('Backspace')
