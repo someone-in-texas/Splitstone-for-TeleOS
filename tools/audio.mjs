@@ -63,7 +63,7 @@ for (const engine of ['chromium', 'webkit']) {
       )
       const music = await listen(1180)
       assert.ok(music.rms > 0.004 && music.peak < 0.88)
-      await commands('ArrowUp', 'Enter', 'r')
+      await commands('ArrowUp', 'Enter', 'r', 'ArrowDown')
       for (let i = 0; i < 3; i++) {
         await volume('ArrowLeft', 10)
         if (i < 2) await key('ArrowDown')

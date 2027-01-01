@@ -197,6 +197,8 @@ func require(_ yes: Bool, _ text: String) throws {
         try await waitForPage(s.view,"window.hasFrame()")
         try await check(s.view,"location.protocol==='teleos:' && TeleOS.maxPlayers===4 && localStorage.length===0")
         try await tick(s,none,1)
+        try await waitForPage(s.view,"audioContexts.length===1 && audioContexts[0].state==='running' && audioContexts[0].currentTime>0")
+        print("PASS title audio before the first controller input")
         try await shot(s,"title")
         s.setImmersive(true)
         try await check(s.view,"TeleOS.fullscreen && document.getElementById('import').disabled")

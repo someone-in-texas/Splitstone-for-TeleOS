@@ -1,6 +1,7 @@
-import { recap, ballot, celebrate, guestDemo, guestFinal } from './night.ts'
+import { recap, ballot, celebrate, guestDemo, guestFinal, medalColors } from './night.ts'
 import { dashCard } from '../art/dash.ts'
 import { moonCard } from './lake.ts'
+import { chime } from '../art/lake.ts'
 import { drawTrips, tripStamp } from './trips.ts'
 import type { App } from '../app.ts'
 import { Ink, NIGHT, GOLD, MINT, IVORY, PALE, ROSE, colors, emblem, gem, gleam, mix } from '../art/ink.ts'
@@ -30,7 +31,6 @@ import {
   Rule,
   targetChain,
 } from '../arcade/rules.ts'
-const medalColors = [PALE, '#dc8959', '#b2deef', GOLD]
 function specimen(d: Ink, id: number, x: number, y: number, t: number, found = true) {
   const c = found
     ? ['#fb9a64', '#ace3e5', '#51adfa', '#a3d260', '#bb88e6', '#ff7b48', '#bfdffe', '#ffbd5d', '#e389ec'][id]
@@ -144,6 +144,30 @@ export function demoArt(
   d.end()
   d.end()
 }
+function partyCard(d: Ink, t: number) {
+  // Echo the three-way ballot, with a guest game in the middle.
+  const active = [0, 1, 2, 1][Math.floor(t / 67) % 4]
+  for (let i = 0; i < 3; i++) {
+    const x = 425 + 107 * (i - 1),
+      y = i === active ? 157 : 162
+    ticket(d, x - 49, y, 98, 74, i === active)
+    d.save(x, y)
+    d.clip(-46, 3, 92, 50)
+    if (!i) {
+      geode(d, -12, 30, 0, t)
+      geode(d, 10, 23, 2, t + 14)
+    } else if (i === 1) {
+      chime(d, { idx: 1, x: 0, y: 27, lit: false, flash: 0, high: false }, t)
+    } else {
+      d.path(MINT, [-46, 36, -16, 36, -16, 18, 15, 18, 15, 51], 2)
+      mirror(d, -16, 36, -1, false)
+      mirror(d, 15, 18, 1, false)
+    }
+    d.end()
+    text(d, ['← Board', '↑ Guest', '→ Board'][i], x, y + 55, i === active ? GOLD : IVORY, 1.5, 'center')
+  }
+  text(d, 'Party Night', 425, 243, MINT, 1.5, 'center')
+}
 export function drawArcade(d: Ink, app: App) {
   const hub = app.hub,
     b = hub.book,
@@ -183,10 +207,15 @@ export function drawArcade(d: Ink, app: App) {
         'Ring the bells in a shared rally',
         'Try a co-op room or a cart chase',
       ]
-      crewStrip(d, app, t, 60, (id) => hub.tag(id))
+      const host = app.crew.first,
+        group = app.crew.count > 1
+      crewStrip(d, app, t, 60, (id) => hub.tag(id, group && app.crew.owner(id) === host))
       fit(
         d,
-        key('{prev} {next}  Change look     {roll}  Shuffle     {menu}  Leave player'),
+        key(
+          '{prev} {next}  Change look     {roll}  Shuffle     ' +
+            (group ? '{menu}  Leave player' : 'Use a free pad to join'),
+        ),
         320,
         124,
         550,
@@ -198,7 +227,9 @@ export function drawArcade(d: Ink, app: App) {
         button(d, 38, 138 + i * 23, 192, 21, options[i], hub.choice === i)
       ticket(d, 248, 150, 353, 145)
       const preview = hub.choice === 3 ? 3 : Math.floor(t / 183) % 3
-      if (hub.choice === 4) {
+      if (hub.choice === 2) {
+        partyCard(d, t)
+      } else if (hub.choice === 4) {
         dashCard(d, app, 3, 258, 157, 333, 80, t)
         text(d, 'Trestle Dash', 425, 243, MINT, 1.5, 'center')
       } else if (hub.choice === 5) {
@@ -238,7 +269,8 @@ export function drawArcade(d: Ink, app: App) {
         1,
         'center',
       )
-      footer(d, key('{a} Start / join    {hit} ' + (practice ? 'Timed' : 'Practice') + '    {b} Back'))
+      const start = (group ? 'P' + (host + 1) + ' ' : '') + '{a} Start'
+      footer(d, key(start + '    {hit} ' + (practice ? 'Timed' : 'Practice') + '    {b} Back'))
       break
     }
     case 'picker': {
@@ -432,7 +464,7 @@ export function drawArcade(d: Ink, app: App) {
         end ? 'Mix complete' : m ? medals[m] + ' medal' : 'Round complete',
         cc,
       )
-      celebrate(d, app, t, m === 3, hub.playlist === 'party' ? hub.night.latest.cheers : highlights(a))
+      celebrate(d, app, t, m, hub.playlist === 'party' ? hub.night.latest.cheers : highlights(a))
       text(d, a.score + ' pts', 320, 136, GOLD, 2.5, 'center')
       const best = b.bests[recordId(a)]
       const record = a.record

@@ -44,11 +44,16 @@ The [repository banner](banner.png) uses the same train, cast and wordmark, with
 
 The log screens are actual browser captures. The gameplay scripts in [TESTING.md](TESTING.md) produce fresh sessions under `.work/`. Pick a frame and run `node tools/scene.mjs path/to/screen.png scene-name` to write its pixels to `site/scenes/scene-name.png` without EXIF or text metadata, add an image with a description to the log and put solutions inside a closed details element.
 
+## Leave the title running
+
+[twilight.ts](../src/art/twilight.ts) keeps a clock for the title and main menu. After the opening train, each visit leaves 7–20 seconds of quiet before the next draw. Time since the last train influences the odds of another crossing. The other visitors skip the last two choices. Use a fixed seed for comparisons. The clock rests during play and with Reduced Motion enabled.
+
 ## Arrange a tune
 
 The river call uses MIDI keys 62, 69, 65 and 64. Stone, wood, pluck and glass give the four rocks separate timbres. Pip’s bell answers on 74. In the freight yard, the answer travels through the rail speaker. At the river the accompaniment lets Pip lead.
 
-- [bank.ts](../src/sound/bank.ts) makes 16 mono samples at 24 kHz from oscillators, decaying partials, seeded noise and envelopes. D4 is the reference pitch, with D2 for bass. The flute, strings and reed sustain on integer periods. Tune the transient before editing the loop.
+- [bank.ts](../src/sound/bank.ts) makes 17 mono samples at 24 kHz from oscillators, decaying partials, seeded noise and envelopes. D4 is the reference pitch, with D2 for bass. The flute, strings and reed sustain on integer periods. Tune the transient before editing the loop.
+- [lofi.ts](../src/sound/lofi.ts) arranges the title call for swung electric piano in “Window Seat” and a marimba and flute duet in “Paper Lanterns”. The title screen plays the original first, then both arrangements in shuffled order. Each new pair excludes the last track. These arrangements play only on the title and main menu. The album and the Camp Concert keep their original track lists.
 - [score.ts](../src/sound/score.ts) holds the story, camp, concert and guest games. [records.ts](../src/sound/records.ts) holds nine board arrangements and the wardrobe waltz. The patterns use eighth-note steps and scale degrees. A dash extends the preceding note. Streaks add rhythmic and melodic parts on the same clock.
 - [mixer.ts](../src/sound/mixer.ts) schedules one stereo mix per TV. The three gain buses are independent. A short, quiet echo returns music and effects. Repeated impacts are limited. The same instrument bank supplies the effects. Trestle Dash realigns music after a late unlock or pause using the current game tick.
 - [mix.mjs](../tools/mix.mjs) renders each arrangement through one full loop with tails wrapped to the start. [soundtrack.mjs](../tools/soundtrack.mjs) checks peak, RMS and loop boundary, then uses FFmpeg with its AAC encoder to print stereo M4A files and a local [playlist](music/Splitstone.m3u8). Run `npm run music` when changing patterns or samples. The game plays from source patterns, so the listening copies stay outside the runtime folder.

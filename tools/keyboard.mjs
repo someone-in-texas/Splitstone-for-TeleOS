@@ -130,14 +130,14 @@ for (const engine of ['chromium', 'webkit']) {
       assert.ok(run.world.rocks[1].x > 80)
       await keys('ArrowUp', 'Enter', 'ArrowLeft', 'Enter')
       await take('controls')
-      await key('r')
+      await keys('r', 'ArrowDown')
       for (let i = 0; i < 3; i++) {
         await repeat('ArrowLeft', 10)
         await key('ArrowDown')
       }
       await key('Enter')
       await take('quiet')
-      await keys('r', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter')
+      await keys('r', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter')
       await take('access')
       await key('Backspace')
       const prefs = JSON.parse((await storage())[prefKey])

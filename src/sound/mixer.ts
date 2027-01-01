@@ -1,5 +1,6 @@
 import { bank, pitch, rate, instruments, envelope, type Instrument, type Sample } from './bank.ts'
-import { score, beat, loop, voices, call, type Cue } from './score.ts'
+import { score, beat, loop, voices, call, type Cue, type Track } from './score.ts'
+import { seeded } from '../util.ts'
 import type { FX } from '../play/world.ts'
 import type { Options } from '../settings.ts'
 // The display may have advanced before Web Audio is unlocked. Start on
@@ -19,6 +20,10 @@ export class Mixer {
   private clock = 0
   private tick = 0
   private cue?: Cue
+  private track: Track = 'title'
+  private titleTicks = 0
+  private titleQueue: Track[] = []
+  private shuffle = seeded(Date.now() ^ 0x5241494c)
   private last = new Map<string, number>()
   private revision = -1
   private previous = { music: -1, effects: -1, ui: -1 }
@@ -27,8 +32,8 @@ export class Mixer {
   get position() {
     if (!this.cue || !this.ctx) return 0
     return (
-      Math.max(0, this.tick - Math.ceil((this.clock - this.ctx.currentTime) / beat(this.cue))) %
-      loop(this.cue)
+      Math.max(0, this.tick - Math.ceil((this.clock - this.ctx.currentTime) / beat(this.track))) %
+      loop(this.track)
     )
   }
   private song?: GainNode
@@ -60,7 +65,8 @@ export class Mixer {
           if (type !== 'ui') gain.connect(delay)
         }
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {})
+      // WebKit can report an interrupted context before the first gesture.
+      if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {})
     } catch (e) {
       this.trouble = true
       console.warn('Audio disabled', e)
@@ -74,7 +80,26 @@ export class Mixer {
     this.stopped = false
     if (this.ctx) this.ctx.resume().catch(() => {})
   }
-  update(opt: Options, cue: Cue, layer = 0, bars: number[] = [], revision = 0, frame?: number | null) {
+  private nextTitleTrack() {
+    // Play both other arrangements in either order before drawing again.
+    // Keep the scheduled downbeat and let the previous notes ring out.
+    if (!this.titleQueue.length) {
+      const tracks: Track[] = ['title', 'windowSeat', 'paperLanterns']
+      this.titleQueue = tracks.filter((s) => s !== this.track)
+      if (this.shuffle() < 0.5) this.titleQueue.reverse()
+    }
+    this.track = this.titleQueue.pop()!
+    this.tick = this.titleTicks = 0
+  }
+  update(
+    opt: Options,
+    cue: Cue,
+    layer = 0,
+    bars: number[] = [],
+    revision = 0,
+    frame?: number | null,
+    onTitle = false,
+  ) {
     const ctx = this.ctx
     if (!ctx || this.trouble || this.stopped || ctx.state !== 'running') return
     const now = ctx.currentTime
@@ -93,7 +118,8 @@ export class Mixer {
       this.frozen = true
       return
     }
-    if (cue !== this.cue || revision !== this.revision || this.frozen) {
+    const idle = onTitle && cue === 'title'
+    if (cue !== this.cue || revision !== this.revision || this.frozen || (!idle && this.track !== cue)) {
       this.frozen = false
       this.revision = revision
       const old = this.song
@@ -105,7 +131,9 @@ export class Mixer {
       this.song = ctx.createGain()
       this.song.connect(this.buses.music)
       const start = align(cue, frame ?? 0)
-      this.cue = cue
+      this.track = this.cue = cue
+      this.titleQueue.length = 0
+      this.titleTicks = 0
       this.tick = start.tick
       this.clock = now + 0.035 + start.delay
     }
@@ -116,12 +144,16 @@ export class Mixer {
         this.clock = now + 0.035 + start.delay
       } else this.clock = now + 0.01
     }
+    if (!idle) this.titleTicks = 0
     while (this.clock <= now + 0.12) {
+      if (idle && this.titleTicks >= loop(this.track) && this.tick % loop(this.track) === 0)
+        this.nextTitleTrack()
       if (opt.music)
-        for (const n of score(cue, this.tick, layer, bars)) {
+        for (const n of score(this.track, this.tick, layer, bars)) {
           this.play(n.instrument, n.key, n.length, n.volume, this.clock + n.delay, 'music', n.pan)
         }
-      this.clock += beat(cue)
+      this.clock += beat(this.track)
+      if (idle) this.titleTicks++
       this.tick++
     }
   }
@@ -161,10 +193,10 @@ export class Mixer {
     const t = ctx.currentTime,
       n = f.note % 5,
       s = f.sound
-    const key = s === 'call' ? s + n : s
+    const key = s === 'call' || s === 'vote' ? s + n : s
     if (t - (this.last.get(key) ?? -1) < (s === 'roll' ? 0.28 : s === 'land' ? 0.088 : 0.045)) return
     this.last.set(key, t)
-    const bus: Bus = ['select', 'move', 'back'].includes(s) ? 'ui' : 'effects'
+    const bus: Bus = ['select', 'move', 'back', 'vote'].includes(s) ? 'ui' : 'effects'
     const tap = (voice: Instrument, k: number, len = 0.2, v = 0.29, delay = 0) =>
       this.play(voice, k, len, v, t + delay, bus, f.rock >= 0 ? (f.rock - 1.5) * 0.13 : 0)
     if ((s === 'call' || s === 'answer') && this.song && this.previous.effects > 0) {
@@ -229,6 +261,16 @@ export class Mixer {
         break
       case 'move':
         tap('wood', 74, 0.08, 0.18)
+        break
+      case 'vote':
+        // Each rock adds a different note, so four simultaneous votes harmonize.
+        tap('pluck', [62, 65, 69, 74][n], 0.16, 0.18)
+        break
+      case 'medal':
+        // A soft cadence for finishing, one more glass note for each medal tier.
+        tap('tines', 50, 0.46, 0.18)
+        ;[62, 65, 69, 74, 81].slice(0, n + 2).forEach((k, i) => tap('glass', k, 0.46, 0.22, i * 0.092))
+        if (n === 3) tap('bell', 74, 0.74, 0.16, 0.37)
         break
       case 'select':
         tap('pluck', 69, 0.12, 0.22)

@@ -1,10 +1,10 @@
 import { Ink, NIGHT, IVORY, GOLD, MINT, mix, round, gem, gleam } from './ink.ts'
-import { cliff, pine, cloud, moon, skyDots, trestle, train, lamp, grass, blossom } from './scenery.ts'
+import { cliff, pine, cloud, moon, skyDots, trestle, train, lamp, grass, blossom, ridge } from './scenery.ts'
 import { rock, pip } from './rock.ts'
 import { seeded, wrap } from '../util.ts'
 import { defaults, type Look } from '../looks.ts'
 import { text } from './type.ts'
-import { ridge } from './scenery.ts'
+import { opening, passing, waving, type TitleSequence } from './twilight.ts'
 // Chisel outlines in a ten-unit cap grid. Nested paths cut out the counters.
 const cuts: Record<string, number[][]> = {
   S: [[1, 0, 7, 0, 7, 2, 2, 2, 2, 4, 6, 4, 7, 5, 7, 9, 6, 10, 0, 10, 0, 8, 5, 8, 5, 6, 1, 6, 0, 5, 0, 1]],
@@ -218,22 +218,31 @@ function foreground() {
   d.gradient(0, 319, 640, 41, ['#14132c', '#090e22'], 1)
   return d
 }
-export function titleArt(d: Ink, t: number, looks: Look[] = defaults, motion = true) {
+export function titleArt(
+  d: Ink,
+  t: number,
+  looks: Look[] = defaults,
+  motion = true,
+  scene?: TitleSequence,
+  flashes = true,
+) {
   if (!scenery) {
     scenery = new Ink(640, 360)
     canyon(scenery)
     front = foreground()
   }
   if (!motion) t = 10
+  const event = motion && scene ? scene.event : opening
   d.blit(scenery, 0, 0)
   for (let j = 0; j < 14; j++) {
     const x = (j * 171 + 23) % 640,
       y = 6 + ((j * 631) % 96)
-    gleam(d, x, y, Math.max(0, Math.sin(t * 0.036 + j * 178) * 2.4))
+    gleam(d, x, y, Math.sin((flashes ? t : 10) * (0.013 + (j % 5) * 0.002) + j * 178) * 2.4)
   }
   for (let j = 0; j < 4; j++) {
     const x =
-        (j % 2 ? 640 : 0) + (j % 2 ? -1 : 1) * (35 + (j > 1 ? 39 : 0) + Math.sin(t * 0.022 + j * 3) * 15),
+        (j % 2 ? 640 : 0) +
+        (j % 2 ? -1 : 1) * (35 + (j > 1 ? 39 : 0) + Math.sin(t * (0.009 + j * 0.0013) + j * 3) * 10),
       y = j > 1 ? 240 : 171
     d.oval(x, y + 6, 6, 4, '#48315a')
     d.oval(x, y + 2, 4, 3, '#ba6947')
@@ -242,21 +251,30 @@ export function titleArt(d: Ink, t: number, looks: Look[] = defaults, motion = t
     d.r(x - 3, y + 5, 2, 1, '#dbb17b')
     d.r(x + 2, y + 5, 2, 1, '#dbb17b')
   }
-  const X = wrap(t * 0.68 + 447, 1190) - 66
-  d.save(0, 0)
-  d.clip(87, 100, 469, 106)
-  train(d, X, 203, t)
-  d.end()
+  if (event) passing(d, event, t)
   for (let i = 0; i < 6; i++) lamp(d, 108 + i * 84, 209)
   d.blit(front!, 0, 0)
   for (let j = 0; j < 4; j++)
-    rock(d, looks[j], [157, 206, 433, 482][j], 277, t + 17 * j, 'idle', j < 2 ? 1 : -1, 1.22, true)
-  for (let j = 0; j < 22; j++) {
-    const x = wrap(j * 117 + t * 0.084, 640),
+    rock(
+      d,
+      looks[j],
+      [157, 206, 433, 482][j],
+      277,
+      t + 17 * j,
+      waving(event, t, j) ? 'wave' : 'idle',
+      j < 2 ? 1 : -1,
+      1.22,
+      true,
+    )
+  for (let j = 0; j < 16; j++) {
+    const x = wrap(j * 117 + t * (0.037 + (j % 5) * 0.012), 640),
       y = 226 + ((j * 157) % 55) + 4 * Math.sin(t * 0.014 + j)
-    if (Math.sin(t * 0.049 + j) > 0) {
+    const glow = Math.sin((flashes ? t : 10) * (0.019 + (j % 7) * 0.003) + j * 7)
+    if (glow > 0) {
+      d.alpha(glow)
       d.halo(x, y, 7, '#ffac47', 0.51)
       d.r(x, y, 2, 1, IVORY)
+      d.alpha(1)
     }
   }
   d.blit(wordmark(), 87, 16)
@@ -267,7 +285,7 @@ export function titleArt(d: Ink, t: number, looks: Look[] = defaults, motion = t
     [427, 51],
     [505, 41],
   ])
-    gleam(d, i, j, round(Math.sin(t * 0.033 + i) * 3.9), IVORY)
+    gleam(d, i, j, round(Math.sin((flashes ? t : 10) * (0.016 + (i % 5) * 0.002) + i) * 3.9), IVORY)
   for (const s of [-1, 1]) {
     d.r(320 + s * 126 - 32, 120, 65, 1, '#ed9665')
     d.r(320 + s * 113 - 18, 122, 36, 1, '#a95960')

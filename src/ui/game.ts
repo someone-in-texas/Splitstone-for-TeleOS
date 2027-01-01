@@ -337,7 +337,7 @@ export class GameView {
       sortingScene(d, g, lane, t)
       nightScene(d, g, lane, t)
     }
-    if (def.kind === 'basalt') basaltScene(d, g, lane, w.t)
+    if (def.kind === 'basalt') basaltScene(d, g, lane, t)
     else for (const q of g.ground(lane)) if (q.end > x - 8 && q.x < x + worldW + 8) platform(d, q, def.scene)
     if (def.kind === 'radio') radioScene(d, g, lane, p.mini)
     if (!g.arc && !g.outing) treasures(d, g, lane, t)
@@ -444,9 +444,9 @@ export class GameView {
       // view. Keep its header on the opposite side, even during a hint.
       const headerY = p.y === 180 ? (g.arc || g.noticeTime || w.pin ? 16 : 12) : 5
       let corner = def.kind === 'circuit' && !p.mini ? p.w - 6 - badge : 6
-      if (!p.mini && (def.kind === 'delivery' || def.kind === 'send')) {
+      if (!p.mini && (def.kind === 'delivery' || def.kind === 'send' || def.kind === 'basalt')) {
         const nearTop = party.filter((q) => q.y - y < headerY + 14 + 86)
-        // When a carrier jumps into a corner the header can use the
+        // When a player jumps into a corner the header can use the
         // opposite one, or the space between two simultaneous jumps.
         const clear = (at: number) => nearTop.every((q) => q.x - x < at - 25 || q.x - x > at + badge + 25)
         corner = [6, p.w - 6 - badge, (p.w - badge) / 2].find(clear) ?? corner
@@ -474,7 +474,7 @@ export class GameView {
         if (owner < 0 || (!p.shared && q !== r) || (floating && owner !== crew.first)) continue
         const hint = replaceKeys(g.prompt(q), this.layouts[owner], g.opt.mapping)
         if (hint) {
-          const xx = floating
+          let xx = floating
             ? p.w / 2
             : clamp((q.x - x) * p.s, width(hint) / 2 + 11, p.w - width(hint) / 2 - 11)
           const half = width(hint) / 2 + 7
@@ -495,6 +495,25 @@ export class GameView {
                     ? 282
                     : 144
                   : Math.max(p.shared ? 57 : 30, (q.y - y - clearance(g, q.id) - 15) * p.s)
+          if (def.kind === 'basalt') {
+            // A teammate may still be one step below the rising camera.
+            // Move the hint along the ledge instead of hiding their face.
+            const low = party.filter((r) => (r.y - y) * p.s >= row - 8).map((r) => round((r.x - x) * p.s))
+            const gap = half + 22 * p.s
+            const clear = (at: number) => low.every((x) => Math.abs(x - at) >= gap)
+            if (!clear(xx)) {
+              const spots = low
+                .flatMap((x) => [x - gap, x + gap])
+                .filter((at) => at >= half + 6 && at <= p.w - half - 6 && clear(at))
+                .sort((a, b) => Math.abs(a - xx) - Math.abs(b - xx))
+              if (spots.length) xx = spots[0]
+              else {
+                // Both rocks are low and spread apart. Use the empty sky.
+                xx = p.w - half - 7
+                row = p.h === 360 ? 44 : p.y === 180 ? 20 : 9
+              }
+            }
+          }
           const overlaps = (a: (typeof prompts)[number]) =>
             Math.abs(a.x - xx) < a.half + half && Math.abs(row - a.y) < 20
           if (prompts.some((a) => overlaps(a) && a.hint === hint)) continue

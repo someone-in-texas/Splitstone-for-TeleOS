@@ -4,12 +4,13 @@
 
 Four rocks miss their friend. A very small railway goes a very long way.
 
-**[Download the game for offline play](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.2/Splitstone-1.3.2.zip)** · [Soundtrack](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.2/Splitstone-1.3.2-Soundtrack.zip) · [Release notes and checksums](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/tag/v1.3.2)
+**[Download the game for offline play](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.3/Splitstone-1.3.3.zip)** · [Soundtrack](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/download/v1.3.3/Splitstone-1.3.3-Soundtrack.zip) · [Release notes and checksums](https://github.com/someone-in-texas/Splitstone-for-TeleOS/releases/tag/v1.3.3)
 
 Splitstone is a puzzle platformer for **one to four players** on the same screen. Hold down a piston to lift a bridge on a friend's side of the mountain. Playing alone? Leave one rock on the piston, switch to another and cross the bridge yourself.
 
 ## Start playing
 
+- **TeleOS Game Gallery** — Open **Discover**, choose the [Game Gallery](https://github.com/someone-in-texas/TeleOS-Game-Gallery) and select **Splitstone** in Featured or Couch multiplayer. If you already have the game, refresh the Gallery and check for an update.
 - **[TeleOS for Mac](https://github.com/someone-in-texas/TeleOS-for-Mac)** — In windowed mode choose **Add Game → From GitHub**. Paste `https://github.com/someone-in-texas/Splitstone-for-TeleOS`, review the source and install. For a downloaded copy, unzip it and use **Choose Local** to select `cartridge.xml`.
 - **Desktop browser** — Unzip the game and open `site/index.html` in a recent browser. Keep the folder together. Press Enter to start and enable sound.
 - **Coming back** — Open the same campaign slot. In a browser or an older console, keep the same browser profile and address. **Campaign → Manage** can save a local JSON copy.
@@ -32,11 +33,13 @@ After the first credits, choose **Start Chapter 2** at camp to begin **The Knock
 
 ## Tonight on the sofa
 
+**Linger on the title screen.** Let “A light in the cut” play through once. “Window Seat” and “Paper Lanterns” follow in either order. Watch the water under the trestle between trains. If you’re playing in a browser, click the scene to start the music.
+
 [Open the illustrated guest card](docs/party-guide.png) on a phone for the vote controls, the six game tips and both keyboard layouts.
 
 - **Try the four-way junction.** Select Arcade. Other players press A to join. Move up once to Day Trips, then press A twice to start The Midnight Local. Walk to a lever and press B. It stays braced while you switch rocks. Adjust with ↑ and ↓. Any braced rock can send a test lantern with A.
 - **Play for a few minutes.** Start Quick Mix and try one of three short rounds, or choose Moonball for a 75-second rally or Trestle Dash for an 80-second run. X in the lobby toggles untimed practice.
-- **Keep playing.** In Party Night, vote left or right for a board, up for a guest game or down to take your vote back. The gold card wins a tie. A continues, X retries and View shows the set list. In Pick a board, A replays the same round and X takes you to the newly unlocked board or back to the current one.
+- **Keep playing.** In Party Night, vote left or right for a board, up for a guest game or down to take your vote back. Look for your player number on the card and listen for your rock’s note. The gold card wins a tie. The host presses A to continue, X to retry or View for the set list. In Pick a board, A replays the same round and X takes you to the newly unlocked board or back to the current one.
 - **Save a longer adventure.** Choose Campaign, name one of six files and join at camp. The map lets you revisit discoveries and try the other branch. Arcade works with all six slots empty or full and has its own records.
 
 | Action | Standard pad | Keyboard 1 | Keyboard 2 |
@@ -60,6 +63,8 @@ After the first credits, choose **Start Chapter 2** at camp to begin **The Knock
 **When naming a party or a rock**, type to replace the highlighted name or press Backspace to clear it. After you start typing, Backspace erases one letter. Confirm an empty field to keep the suggested name.
 
 **In the wardrobe**, use LT to save a favorite. Browse with left and right on Favorites, press A to preview, then choose Load and confirm. Keep is selected first. Y undoes a load or edit, including locked details. Press B when ready, then choose another rock to fit. The shoulders are a shortcut to available rocks. Your own rock stays yours. The lead player selects Done or presses Menu to save and return.
+
+**In Options**, move left or right across tabs. Press Down to select a setting and Up from the first row to return to the tabs. LB and RB switch pages from any row. Audio, Access and Remap each have a **Reset to defaults** button. Confirming restores just that page.
 
 Pause and press X for Pip’s illustrated guide. Options has remapping, assists, larger dialogue and hints, motion and flash settings, separate audio levels and a vibration switch. The two keyboard layouts share the first two controller seats. In windowed mode use Campaign → Manage to back up or import a file.
 

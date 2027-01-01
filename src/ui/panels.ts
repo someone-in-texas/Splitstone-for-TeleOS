@@ -162,12 +162,14 @@ const subtitles = [
   'Sound, controllers & accessibility',
 ]
 export function home(d: Ink, app: App) {
-  const t = app.opt.reduceMotion ? 0 : app.frames
+  const t = app.opt.reduceMotion ? 0 : app.title.frame
   titleArt(
     d,
     t,
     app.party.map((p) => p.look),
     !app.opt.reduceMotion,
+    app.title,
+    !app.opt.reduceFlashes,
   )
   if (app.mode === 'title') {
     const seat = app.connected.indexOf(true)
@@ -182,7 +184,8 @@ export function home(d: Ink, app: App) {
     const w = width(s, 1.5)
     plate(d, 320 - w / 2 - 27, 289, w + 54, 34, '#191934', GOLD)
     text(d, s, 320, 300, IVORY, 1.5, 'center', NIGHT)
-    for (const k of [-1, 1]) gleam(d, 320 + k * (w / 2 + 13), 305, 2 + Math.sin(t * 0.044), GOLD)
+    for (const k of [-1, 1])
+      gleam(d, 320 + k * (w / 2 + 13), 305, app.opt.reduceFlashes ? 2 : 2 + Math.sin(t * 0.044), GOLD)
     text(d, '1 - 4 PLAYERS    /    COUCH CO-OP', 320, 338, PALE, 1, 'center')
     return
   }

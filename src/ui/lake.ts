@@ -106,7 +106,7 @@ function hud(d: Ink, a: App, m: Court) {
     text(d, name, x, 5, PALE, 1, 'center')
     fit(d, String(n), x, 18, 94, c, 2, 'center')
   }
-  const medal = grade(m.rings, m.practice)
+  const medal = m.medal
   const next = m.practice && medal ? undefined : medals[medal]
   score(
     next ? 'BELLS / ' + tiers[medal + 1].toUpperCase() : 'BELLS',
@@ -132,10 +132,10 @@ function hud(d: Ink, a: App, m: Court) {
   for (let i = 0; i < 5; i++) d.r(242 + i * 26, 26, 20, 4, m.bells[i].lit ? MINT : '#78678a')
   const s = m.rule === 3 ? (wind(m.rule, m.frames) < 0 ? '← Wind' : 'Wind →') : ''
   if (s) label(d, s, 321, 55, SURF)
-  let note = 'Move under the landing mark.  Let go to aim for a bell.'
+  let note = 'Stand on the mark.  Let go to aim for a bell.'
   if (m.reshuffle) note = directions[m.rule]
   else if (m.rule === 2 && (m.frames < 465 || !m.bells.some((v) => !v.lit && !v.high)))
-    note = 'Tap {a} just before the catch to reach high bells.'
+    note = 'Tap {a} just before a catch for high bells.'
   else if (m.frames > 290)
     note =
       m.rule === 4
@@ -144,16 +144,39 @@ function hud(d: Ink, a: App, m: Court) {
           ? 'Keep it up!  Each catch adds to your bonus.'
           : m.frames % 780 < 390
             ? a.crew.count > 1
-              ? 'Lean to aim.   A pass to a teammate earns a bonus.'
+              ? 'Lean to aim.  Pass for a team bonus.'
               : 'Lean to aim.   Use {roll} to cover more ground.'
             : 'Ring all five bells for a 350 point bonus!'
   if (m.practice && m.frames % 460 > 350) note = 'Use {menu} to finish your practice round.'
   d.r(0, 301, 640, 27, '#0d1233de')
-  fit(d, a.key(note), 320, 308, 590, a.opt.large ? IVORY : MINT, 1.5, 'center')
-  footer(d, a.key('← → Move / aim    {a} High catch / join    {roll} Dash    {menu} Pause'))
+  // Reserve a place on each shore, even when both pods return together.
+  const sides = [false, false]
+  for (const e of m.events) {
+    if (e.kind !== 'catch' || !e.value) continue
+    const seat = a.crew.owner(e.hue)
+    if (seat < 0) continue
+    let side = Number(e.x >= 320)
+    if (sides[side]) side = 1 - side
+    sides[side] = true
+    const x = side ? 579 : 61
+    plate(d, x - 51, 304, 102, 20, NIGHT, colors[e.hue])
+    fit(d, 'P' + (seat + 1) + '  ' + e.value, x, 308, 92, colors[e.hue], 1.5, 'center')
+  }
+  fit(
+    d,
+    a.key(note),
+    320,
+    308,
+    m.reshuffle && !sides.some(Boolean) ? 590 : 396,
+    a.opt.large ? IVORY : MINT,
+    1.5,
+    'center',
+  )
+  const join = a.crew.count < 4 ? ' / join' : ''
+  footer(d, a.key('← → Move / aim    {a} High catch' + join + '    {roll} Dash    {menu} Pause'))
 }
 function results(d: Ink, a: App, t: number, m: Court) {
-  const q = grade(m.rings, m.practice),
+  const q = m.medal,
     record = a.hub.book.moon[m.key]
   backdrop(d, t, SURF)
   heading(

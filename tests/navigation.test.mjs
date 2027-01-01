@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import '../tools/canvas.mjs'
 import { Ink } from '../src/art/ink.ts'
 import { K, defaultMap, frame, sample } from '../src/input.ts'
+import { initialOptions } from '../src/settings.ts'
+import { prefKey } from '../src/saves.ts'
 import { session } from './session.mjs'
 import { rooms } from '../src/play/levels.ts'
 import { start } from './pilot.mjs'
@@ -159,7 +161,15 @@ test('D-pad and stick choose one destination, without editing settings on a down
   tilt([0.85, 0])
   assert.equal(settings.tab, 1)
   const before = structuredClone(opt)
+  tilt([0.91, 0.23])
+  assert.equal(settings.tab, 2)
+  assert.equal(settings.row, -1)
+  tilt([-0.91, 0.23])
+  assert.equal(settings.tab, 1)
+  assert.deepEqual(opt, before)
   tilt([0.52, 0.83])
+  assert.equal(settings.row, 0)
+  tilt([0, 0], [13, 15])
   assert.equal(settings.row, 1)
   tilt([0, 0], [13, 15])
   assert.equal(settings.row, 2)
@@ -169,6 +179,8 @@ test('D-pad and stick choose one destination, without editing settings on a down
   assert.equal(opt.ui, before.ui - 1)
   press(K.next)
   press(K.next)
+  assert.equal(settings.row, -1)
+  press(K.down)
   press(K.down | K.right)
   assert.equal(settings.row, 1)
   press(K.left | K.right)
@@ -184,6 +196,116 @@ test('D-pad and stick choose one destination, without editing settings on a down
   press(K.a)
   press(K.b)
   assert.equal(app.index, 1)
+})
+
+test('Options keeps focus on the strip through repeated taps, holds, shoulders and wraparound', () => {
+  const { app, press, tick, data } = session()
+  const d = new Ink(640, 360)
+  for (const k of [K.a, K.left, K.a]) press(k)
+  const { settings } = app
+  for (const [i, tab] of [1, 2, 3, 4, 0, 4, 3, 2, 1].entries()) {
+    tick(i < 5 ? K.right : K.left, 65)
+    tick()
+    press(K.up)
+    press(K.a)
+    assert.equal(settings.tab, tab)
+    assert.equal(settings.row, -1)
+    assert.equal(settings.selected, -1)
+    assert.equal(app.mode, 'options')
+    app.render(d)
+    const pixel = (x) => [...d.c.getImageData(x, 62, 1, 1).data].slice(0, 3)
+    for (let j = 0; j < 5; j++)
+      assert.equal(pixel(62 + 108 * j).join(), j === tab ? '255,198,93' : '28,34,67')
+  }
+  assert.equal(data.has(prefKey), false)
+  assert.deepEqual(app.opt, initialOptions())
+  press(K.down | K.a)
+  assert.equal(settings.row, 0)
+  assert.equal(data.has(prefKey), false)
+  press(K.right)
+  assert.equal(app.opt.music, 7)
+  press(K.up)
+  press(K.right)
+  assert.equal(settings.tab, 2)
+  press(K.down)
+  press(K.next)
+  assert.equal(settings.row, -1)
+  press(K.down)
+  press(K.a)
+  press(K.next)
+  assert.equal(settings.selected, -1)
+  press(K.down)
+  assert.equal(settings.row, 0)
+  press(K.up)
+  press(K.right)
+  assert.equal(settings.tab, 0)
+  assert.deepEqual(app.opt, { ...initialOptions(), music: 7 })
+})
+
+test('Page defaults require confirmation and persist only the selected settings, including during pause', () => {
+  const s = session([0, 1])
+  s.newParty()
+  const { app, press, data } = s
+  press(K.menu)
+  for (let i = 0; i < app.pauseMenu().indexOf('Controls and options'); i++) press(K.down)
+  press(K.a)
+  const defaults = initialOptions()
+  const custom = {
+    music: 0,
+    effects: 2,
+    ui: 9,
+    vibration: 0,
+    large: true,
+    toggle: true,
+    outlines: true,
+    split: true,
+    reduceMotion: true,
+    reduceFlashes: true,
+    dialogue: false,
+    hints: 0,
+    assist: 2,
+    mapping: [1, 0, 2, 3, 4, 5, 6],
+  }
+  Object.assign(app.opt, structuredClone(custom))
+  const expected = structuredClone(custom)
+  const files = [...data]
+  const d = new Ink(640, 360)
+  for (const group of [
+    ['music', 'effects', 'ui', 'vibration'],
+    ['outlines', 'large', 'reduceMotion', 'reduceFlashes', 'dialogue', 'assist', 'hints', 'split', 'toggle'],
+    ['mapping'],
+  ]) {
+    press(K.right)
+    const end = group[0] === 'mapping' ? defaultMap.length : group.length
+    for (let i = 0; i <= end; i++) press(K.down)
+    assert.equal(app.settings.row, end)
+    const saved = data.get(prefKey)
+    press(K.right)
+    press(K.a)
+    app.render(d)
+    press(K.a) // Cancel is first.
+    press(K.a)
+    press(K.right | K.a)
+    press(K.a, 1)
+    press(K.b)
+    assert.deepEqual(app.opt, expected)
+    assert.equal(data.get(prefKey), saved)
+    press(K.a)
+    press(K.right)
+    press(K.a)
+    for (const k of group) expected[k] = defaults[k]
+    assert.equal(app.settings.row, -1)
+    assert.deepEqual(app.opt, expected)
+    assert.deepEqual(app.files.options(), expected)
+    assert.equal(app.opt, app.run.opt)
+  }
+  assert.deepEqual(app.opt, defaults)
+  press(K.b)
+  assert.equal(app.mode, 'pause')
+  assert.deepEqual(
+    [...data].filter(([k]) => k !== prefKey),
+    files,
+  )
 })
 
 test('Players skips unavailable actions and handles a guest leaving the selected row', () => {
@@ -234,6 +356,35 @@ test('Left from Return at camp reaches TeleOS controllers with one or four playe
   } finally {
     if (original === undefined) delete globalThis.window
     else globalThis.window = original
+  }
+})
+
+test('An Arcade selection must be visible before the host can start it, even if another player joins', () => {
+  for (const [i, destination] of [
+    [1, 'picker'],
+    [3, 'shelf'],
+    [4, 'dash'],
+    [5, 'moon'],
+    [6, 'trips'],
+  ]) {
+    const s = session([0, 1]),
+      { app, press } = s
+    s.arcadeLobby()
+    app.connected[2] = true
+    for (let j = 0; j < i; j++) press([K.down | K.a | K.hit, 0, K.a])
+    assert.equal(app.hub.choice, i)
+    assert.equal(app.hub.mode, 'lobby')
+    assert.equal(app.crew.count, 3)
+    assert.equal(app.hub.practice, false)
+    press(K.a)
+    const page = () =>
+      app.series()?.mode === 'choose' ? app.mode : app.mode === 'arcade' ? app.hub.mode : 'playing'
+    for (const key of [K.right, K.left, K.down, K.up, K.hit]) {
+      press(key | K.a)
+      assert.equal(page(), destination)
+    }
+    press(K.a)
+    assert.ok(['playing', 'demo'].includes(page()))
   }
 })
 

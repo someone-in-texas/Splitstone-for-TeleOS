@@ -82,7 +82,7 @@ abstract class Series<T extends Court | Roof> {
     else m.bank(a.hub.book.moon)
     a.hub.book.played++
     a.persistArcade()
-    a.ui('clear')
+    a.ui('medal', m.medal)
     this.mode = 'results'
     this.clock = 0
     a.gated = true
@@ -109,14 +109,17 @@ abstract class Series<T extends Court | Roof> {
         this.index = wrap(this.index + y, this.count)
         this.page = 0
         a.ui('move')
+        return
       }
       if (x) {
         this.page = wrap(this.page + x, 3)
         a.ui('move')
+        return
       }
       if (k & K.hit) {
         a.hub.practice = !a.hub.practice
         a.ui('select')
+        return
       }
       if (k & K.a) this.start(a)
       return

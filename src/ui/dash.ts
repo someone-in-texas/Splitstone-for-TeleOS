@@ -80,7 +80,7 @@ function hud(d: Ink, a: App, m: Roof) {
   stat(62, 'Team', String(m.score), GOLD)
   stat(
     184,
-    m.practice ? 'Lanterns' : tiers[m.medal] || 'Lanterns',
+    m.practice ? 'Lanterns' : m.medal === 3 ? 'Gold ✓' : 'To ' + tiers[m.medal],
     m.practice ? String(m.lit) : m.lit + ' / ' + (targets.find((n) => n > m.lit) ?? m.total),
     MINT,
   )

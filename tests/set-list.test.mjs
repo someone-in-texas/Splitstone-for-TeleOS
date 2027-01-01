@@ -25,6 +25,27 @@ test('Party Night switches between boards, train and lake without losing votes o
   assert.equal(report.main, report.gold)
   assert.ok(report.sum > 10000)
 })
+test('Party Night gives each changed vote one sound and separates voting from starting', (t) => {
+  const s = start([0, 1, 2, 3]),
+    { app, press } = s
+  const play = t.mock.method(app, 'ui')
+  finish(s)
+  const sounds = (name) => play.mock.calls.filter(({ arguments: [sound] }) => sound === name)
+  assert.equal(sounds('medal').length, 1)
+  press([K.up | K.a, K.up, K.up, K.up])
+  assert.deepEqual(
+    sounds('vote').map((call) => call.arguments[1]),
+    app.crew.seats,
+  )
+  assert.equal(app.hub.mode, 'results')
+  assert.deepEqual(app.hub.ballot(app), { count: 4, tied: false, winner: 2 })
+  press(K.up | K.hit)
+  assert.equal(sounds('vote').length, 4)
+  assert.equal(app.hub.mode, 'results')
+  press(K.a)
+  assert.equal(app.hub.mode, 'demo')
+  assert.ok(app.hub.night.guest)
+})
 test('Three-way voting is by occupied seats. Someone joining gets a fresh vote.', () => {
   const s = start([0, 1, 3]),
     { press, app } = s,

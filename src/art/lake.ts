@@ -315,7 +315,8 @@ function effects(d: Ink, m: Court, a: App) {
         else d.r(X, Y, j % 2 ? 2 : 3, 2, splash ? SURF : GOLD)
       }
     }
-    if (e.value)
+    // Catch calls share the hint strip so a high catch never hides a player badge.
+    if (e.value && kind !== 'catch')
       text(
         d,
         e.value,

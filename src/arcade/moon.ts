@@ -152,6 +152,9 @@ export class Court {
   get remaining() {
     return Math.max(duration - this.frames, 0)
   }
+  get medal() {
+    return grade(this.rings, this.practice)
+  }
   get key() {
     return keyFor(
       this.id,

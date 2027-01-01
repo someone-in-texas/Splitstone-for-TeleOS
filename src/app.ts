@@ -8,6 +8,7 @@ import { drawClub } from './ui/club.ts'
 import { flecks } from './collection.ts'
 import { tripTick } from './arcade/trips.ts'
 import { credits } from './art/home.ts'
+import { TitleSequence } from './art/twilight.ts'
 import { home, mainButtons, move, backdrop, button, joinPrompt } from './ui/panels.ts'
 import { drawArcade } from './ui/arcade.ts'
 import { ArcadeHub, arcadeKey, readBook } from './arcade/hub.ts'
@@ -67,6 +68,10 @@ export class App {
   }
   guide = new PocketGuide()
   settings = new OptionsPanel()
+  title = new TitleSequence()
+  get onTitle() {
+    return this.mode === 'title' || this.mode === 'home'
+  }
   closet = new Closet()
   frames = 0
   index = 0
@@ -112,8 +117,8 @@ export class App {
   persistArcade() {
     this.files.write(arcadeKey, JSON.stringify(this.hub.book))
   }
-  ui(sound: Sound) {
-    this.audio.push({ sound, note: 0, rock: -1, pulse: 0 })
+  ui(sound: Sound, note = 0) {
+    this.audio.push({ sound, note, rock: -1, pulse: 0 })
   }
   key(s: string, seat = this.crew.first) {
     return replaceKeys(s, this.layouts[seat], this.opt.mapping)
@@ -308,6 +313,7 @@ export class App {
   tick(pads: Input[]) {
     if (this.saving || this.files.managed?.waiting) return
     this.frames++
+    if (this.onTitle && !this.opt.reduceMotion) this.title.tick()
     const { crew, run } = this
     if (this.mode === 'lost') {
       this.reconnect(pads)
@@ -528,7 +534,7 @@ export class App {
     }
   }
   private draw(d: Ink) {
-    if (this.mode === 'title' || this.mode === 'home') {
+    if (this.onTitle) {
       home(d, this)
       return
     }

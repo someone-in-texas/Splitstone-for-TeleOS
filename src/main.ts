@@ -52,6 +52,9 @@ function start(managed: Managed | null) {
   }
   function loop(now: number) {
     if (!suspended && !managed?.waiting && !app.saving) {
+      // Wait for the first visible frame before starting the console score.
+      // Browsers still unlock on a key, pad or click, with the full tune first.
+      if (!last && window.TeleOS && app.onTitle && app.opt.music) sound.open()
       devices.poll(app.opt.mapping)
       app.layouts = devices.layouts
       app.connected = devices.connected
@@ -71,7 +74,15 @@ function start(managed: Managed | null) {
         const waiting = app.mode === 'lost'
         app.tick(inputs)
         if (waiting && app.mode !== 'lost') sound.resume()
-        sound.update(app.opt, app.cue, app.musicLayer, app.musicBars, app.musicRevision, app.musicFrame)
+        sound.update(
+          app.opt,
+          app.cue,
+          app.musicLayer,
+          app.musicBars,
+          app.musicRevision,
+          app.musicFrame,
+          app.onTitle,
+        )
         app.songTick = sound.position
         flush()
         changes++

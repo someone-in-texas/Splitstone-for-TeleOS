@@ -1,4 +1,5 @@
 import { recordNotes, records, recordTitles, isSide, sides, type Side } from './records.ts'
+import { isMix, lofiNotes, mixes, type Mix } from './lofi.ts'
 import type { Instrument } from './bank.ts'
 export const call = [62, 69, 65, 64, 74]
 export const voices: Instrument[] = ['stone', 'wood', 'pluck', 'glass', 'bell']
@@ -17,6 +18,7 @@ export const stageCues = [
 type Story =
   'title' | (typeof stageCues)[number] | 'parade' | 'arcade' | 'home' | 'camp' | 'concert' | 'moon' | 'dash'
 export type Cue = Story | Side
+export type Track = Cue | Mix
 type Chart = { bpm: number; bars: number; lead: Instrument; chords: number[]; song: string[] }
 // Each character is an eighth note. A dot rests, a dash ties. Letters climb
 // the D natural minor scale. Uppercase numbers aren't needed above high D.
@@ -531,12 +533,16 @@ export type Note = {
   delay: number
   pan: number
 }
-export const loop = (cue: Cue) =>
-  isSide(cue) ? 40 * records[cue].bars : (cue === 'concert' ? 6 : 40) * charts[cue].bars
-export const beat = (cue: Cue) => 30 / (isSide(cue) ? records[cue] : charts[cue]).bpm
+export function loop(cue: Track) {
+  if (isMix(cue)) return mixes[cue].bars.length * mixes[cue].steps
+  return isSide(cue) ? 40 * records[cue].bars : (cue === 'concert' ? 6 : 40) * charts[cue].bars
+}
+export const beat = (cue: Track) =>
+  30 / (isMix(cue) ? mixes[cue] : isSide(cue) ? records[cue] : charts[cue]).bpm
 const minor = [0, 2, 3, 5, 7, 8, 10]
 const major = [0, 2, 4, 5, 7, 9, 11]
-export function score(cue: Cue, tick: number, layer = 0, bars: number[] = []): Note[] {
+export function score(cue: Track, tick: number, layer = 0, bars: number[] = []): Note[] {
+  if (isMix(cue)) return lofiNotes(cue, tick)
   if (isSide(cue)) return recordNotes(cue, tick, layer)
   const out: Note[] = [],
     chart = charts[cue],

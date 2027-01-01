@@ -93,6 +93,8 @@ export type Sound =
   | 'answer'
   | 'move'
   | 'select'
+  | 'vote'
+  | 'medal'
   | 'back'
   | 'switch'
   | 'jump'

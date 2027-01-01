@@ -1,5 +1,5 @@
 import { lines, Roof } from './dash.ts'
-import { courts, grade, type Court } from './moon.ts'
+import { courts, type Court } from './moon.ts'
 import { boardNames, twists, quantity, award, contribution, highlights, type Round } from './rules.ts'
 
 export type Guest = { game: 'moon' | 'dash'; index: number }
@@ -32,7 +32,6 @@ export function boardResult(a: Round): Result {
 }
 export function guestResult(g: Guest, m: Roof | Court): Result {
   const dash = m instanceof Roof
-  const medal = dash ? m.medal : grade(m.rings, m.practice)
   const highlight = dash
     ? m.lit + ' lanterns   •   ' + m.perfect + ' perfect moves'
     : m.rings + ' bells   •   ' + m.catches + ' catches'
@@ -43,7 +42,7 @@ export function guestResult(g: Guest, m: Roof | Court): Result {
     title: guestName(g),
     rule: guestTitle(g),
     score: m.score,
-    medal,
+    medal: m.medal,
     players: roster(m),
     highlight,
     cheers: dash

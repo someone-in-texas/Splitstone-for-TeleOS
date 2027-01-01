@@ -177,8 +177,9 @@ export function basaltScene(d: Ink, g: Run, lane: number, t: number) {
   const a = g.arc!,
     n = a.steps[lane],
     live = ready(a, lane)
-  const p = ledge(a, lane, n, t),
-    target = ledge(a, lane, n + 1, t),
+  // The foam and sparks can rest. Moving ledges must still match collisions.
+  const p = ledge(a, lane, n, g.w.t),
+    target = ledge(a, lane, n + 1, g.w.t),
     col = live ? GOLD : PALE
   for (let i = 0; i <= 1; i++) {
     const pt = i ? target : p,

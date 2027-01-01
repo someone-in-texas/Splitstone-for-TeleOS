@@ -10,7 +10,17 @@ import { four, pick, seq, wrap } from '../util.ts'
 import { categories, preset, sets, type Look } from '../looks.ts'
 import { coreHats } from '../collection.ts'
 import { Run } from '../play/run.ts'
-import { arcState, board, bankResult, defaultBook, twists, unlocked, type Book, type Round } from './rules.ts'
+import {
+  arcState,
+  award,
+  board,
+  bankResult,
+  defaultBook,
+  twists,
+  unlocked,
+  type Book,
+  type Round,
+} from './rules.ts'
 import type { App } from '../app.ts'
 import { horizontal, vertical, move, moveGrid } from '../ui/panels.ts'
 type Costume = { name: string; look: Look }
@@ -149,8 +159,8 @@ export class ArcadeHub {
     const i = this.selects[id]
     return this.rack[id][i]?.name ?? sets[i - this.rack[id].length]
   }
-  tag(id: number) {
-    return this.clock < this.changed[id] ? this.getLookName(id) : 'READY'
+  tag(id: number, lead = false) {
+    return this.clock < this.changed[id] ? this.getLookName(id) : lead ? 'HOST' : 'READY'
   }
   spin(app: App, id: number, step: number | 'shuffle') {
     const rack = this.rack[id]
@@ -294,7 +304,7 @@ export class ArcadeHub {
     } else this.total += a.score
     this.last = a
     this.change(app, 'results')
-    app.ui('clear')
+    app.ui('medal', award(a))
   }
   guestFinished(app: App, m: Roof | Court) {
     this.night.record(this.turn, guestResult(this.night.guest!, m))
@@ -369,7 +379,7 @@ export class ArcadeHub {
             crew.leave(i)
             app.ui('back')
           } else if (direction) {
-            this.votes[i] =
+            const vote =
               direction === K.down
                 ? -1
                 : direction === K.up
@@ -379,9 +389,14 @@ export class ArcadeHub {
                     : this.offers.length === 2
                       ? 1
                       : 2
-            app.ui('move')
+            if (vote === this.votes[i]) continue
+            this.votes[i] = vote
+            if (vote < 0) app.ui('back')
+            else app.ui('vote', crew.seats[i])
           }
         }
+        // Show the result of the host's vote before accepting Start or Rematch.
+        if (m || crew.seats[seat] < 0) return
       }
       if (this.clock < 21) return
       if (f.press & K.hit) {
@@ -403,6 +418,9 @@ export class ArcadeHub {
       }
       return
     }
+    // Give the host a chance to see the new card, rule or practice setting
+    // before starting. Other players can still choose a look on the same frame.
+    const start = !m && (f.press & (K.a | K.hit | K.prev | K.next | K.roll)) === K.a
     if (this.mode === 'shelf') {
       if (x) {
         this.board = wrap(this.board + x, 9)
@@ -414,7 +432,7 @@ export class ArcadeHub {
         this.recordPage = wrap(this.recordPage + y, Math.ceil(count / 4))
         app.ui('move')
       }
-      if (f.press & K.a) {
+      if (start) {
         if (this.practice || unlocked(this.book, this.board)) {
           this.twist = 0
           this.next(app, 'single')
@@ -422,7 +440,7 @@ export class ArcadeHub {
       }
       return
     }
-    if (f.press & K.hit) {
+    if (!m && f.press & K.hit) {
       this.practice = !this.practice
       app.ui('select')
     }
@@ -430,24 +448,20 @@ export class ArcadeHub {
       if (y) {
         this.trip = wrap(this.trip + y, trips.length)
         app.ui('move')
-      }
-      if (x || f.press & (K.prev | K.next)) {
+      } else if (x || f.press & (K.prev | K.next)) {
         this.remix = !this.remix
         app.ui('move')
-      }
-      if (f.press & K.a) this.launchTrip(app)
+      } else if (start) this.launchTrip(app)
       return
     }
     if (this.mode === 'picker') {
       if (m) {
         this.board = moveGrid(this.board, f, 3, 3, 'columns')
         app.ui('move')
-      }
-      if (f.press & (K.prev | K.next)) {
+      } else if (f.press & (K.prev | K.next)) {
         this.twist = wrap(this.twist + (f.press & K.prev ? -1 : 1), twists.length)
         app.ui('move')
-      }
-      if (f.press & K.a) {
+      } else if (start) {
         if (unlocked(this.book, this.board) || this.practice) {
           app.ui('select')
           this.next(app, 'single')
@@ -468,8 +482,7 @@ export class ArcadeHub {
     if (m) {
       this.choice = wrap(this.choice + m, 7)
       app.ui('move')
-    }
-    if (f.press & K.a) {
+    } else if (start) {
       this.twist = 0
       app.ui('select')
       if (this.choice === 0) this.next(app, 'mix')

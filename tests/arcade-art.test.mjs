@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../tools/canvas.mjs'
 import { Ink, colors, GOLD } from '../src/art/ink.ts'
-import { carrySpot, deliveryFront } from '../src/art/arcade.ts'
+import { basaltScene, carrySpot, deliveryFront } from '../src/art/arcade.ts'
+import { ledge } from '../src/arcade/climb.ts'
 import { held } from '../src/arcade/delivery.ts'
 import { Rule } from '../src/arcade/rules.ts'
 import { frame, layout } from '../src/ui/camera.ts'
@@ -152,6 +153,77 @@ test('Arcade notices and spare portraits never obscure the split-screen clock or
       g.clearNotice()
       assert.ok(before.equals(score()))
     }
+  }
+})
+
+test('Basalt hints clear a teammate still on the step below the camera', (t) => {
+  const { g } = arcade(3, [0, 1, 2, 3])
+  g.arc.rise = [24, 24]
+  g.arc.foam = [160, 160]
+  const r = g.w.rocks[2]
+  Object.assign(r, { x: 215, y: 136, ground: true })
+  assert.ok(g.prompt(r))
+  const pane = layout(g)[2],
+    cam = frame(g, pane)
+  const paint = () => {
+    const d = new Ink(640, 360)
+    new GameView().render(d, g)
+    const x = pane.x + r.x - cam.x,
+      y = pane.y + r.y - cam.y
+    return {
+      face: Buffer.from(d.c.getImageData(x - 15, y - 26, 30, 26).data),
+      hints: Buffer.from(d.c.getImageData(pane.x, pane.y + 139, pane.w, 18).data),
+    }
+  }
+  const shown = paint()
+  t.mock.method(g, 'prompt', () => '')
+  const hidden = paint()
+  assert.ok(shown.face.equals(hidden.face))
+  assert.ok(!shown.hints.equals(hidden.hints))
+})
+
+test('Resting foam still leaves the moving Basalt target at its physical landing point', () => {
+  const { g } = arcade(5, [0, 1], 0, false, Rule.shuffle)
+  g.arc.foam[0] = 168
+  const d = new Ink(320, 180)
+  for (const time of [18, 74, 135]) {
+    g.w.t = time
+    d.c.clearRect(0, 0, 320, 180)
+    basaltScene(d, g, 0, 0)
+    const p = ledge(g.arc, 0, 1, time)
+    const x = Math.round(p.x),
+      y = p.y
+    const sample = (dx) => d.c.getImageData(x + dx, y, 1, 1).data[0]
+    assert.equal(sample(-p.half + 1), 255)
+    assert.equal(sample(p.half - 2), 255)
+  }
+})
+
+test('Two Moonball catch calls stay off the court, even with both players on the same shore', () => {
+  const s = session([0, 1, 2, 3])
+  s.arcadeLobby()
+  const { app } = s
+  app.lake.index = 4
+  app.lake.start(app)
+  s.tick(0, 5)
+  const m = app.lake.court,
+    d = new Ink(640, 360)
+  const draw = () => {
+    app.render(d)
+    const area = (...rect) => Buffer.from(d.c.getImageData(...rect).data)
+    return [area(0, 0, 640, 301), area(0, 301, 114, 27), area(526, 301, 114, 27)]
+  }
+  m.events = [0, 3].map((hue) => ({ kind: 'catch', hue, x: 73 + hue * 11, y: 237, age: 19, value: '' }))
+  for (const reduced of [false, true]) {
+    app.opt.reduceMotion = reduced
+    for (const e of m.events) e.value = ''
+    const before = draw()
+    m.events[0].value = 'High!'
+    m.events[1].value = 'Relay!'
+    const after = draw()
+    assert.ok(before[0].equals(after[0]))
+    assert.ok(!before[1].equals(after[1]))
+    assert.ok(!before[2].equals(after[2]))
   }
 })
 

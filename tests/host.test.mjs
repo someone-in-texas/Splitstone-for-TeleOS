@@ -8,7 +8,7 @@ import '../tools/canvas.mjs'
 
 test('Hold a direction to adjust sound or scroll settings, without repeating toggles or writing at the limit', () => {
   const { app, press, tick } = session()
-  for (const key of [K.a, K.up, K.a, K.next]) press(key)
+  for (const key of [K.a, K.up, K.a, K.next, K.down]) press(key)
   const initial = app.opt.music,
     write = app.files.write.bind(app.files)
   let writes = 0
@@ -22,7 +22,7 @@ test('Hold a direction to adjust sound or scroll settings, without repeating tog
   assert.equal(app.opt.music, 0)
   assert.equal(writes, initial)
   tick()
-  press(K.up)
+  for (let i = 0; i < 3; i++) press(K.down)
   tick(K.left, 60)
   assert.equal(app.opt.vibration, 0)
   assert.equal(writes, initial + 1)
@@ -30,6 +30,7 @@ test('Hold a direction to adjust sound or scroll settings, without repeating tog
   tick(K.left, 60)
   assert.equal(app.opt.outlines, false)
   tick()
+  press(K.down)
   tick(K.down, 44)
   assert.equal(app.settings.row, 5)
   tick()

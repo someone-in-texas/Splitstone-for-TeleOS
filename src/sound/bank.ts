@@ -19,6 +19,7 @@ export const instruments = [
   'reed',
   'felt',
   'marimba',
+  'tines',
 ] as const
 export type Instrument = (typeof instruments)[number]
 export type Sample = { data: Float32Array; root: number; start: number; end: number }
@@ -32,7 +33,7 @@ export function synth(name: Instrument): Sample {
   const f = sustain ? rate / period : partial
   const length = sustain
     ? period * 122
-    : name === 'bell'
+    : name === 'bell' || name === 'tines'
       ? rate * 3
       : name === 'glass' || name === 'felt'
         ? rate * 2
@@ -86,6 +87,15 @@ export function synth(name: Instrument): Sample {
             env(2.82) +
           0.65 * low * env(76)
         break
+      case 'tines': {
+        // Soft electric piano. The bright strike dies away much faster
+        // than the gently beating pair of tines left under the melody.
+        const strike = 0.52 * sine(2.003) * env(6.8)
+        const wobble = 0.09 * Math.sin(twopi * 1.3 * t)
+        const tone = Math.sin(p + strike + wobble) + 0.27 * sine(1.002) + 0.16 * sine(2) * env(2)
+        z = tone * env(1.12) * Math.min(1, (length - i - 1) / (rate * 0.24))
+        break
+      }
       case 'reed':
         z =
           0.76 * sine(1) +
@@ -169,6 +179,7 @@ export const bank = () =>
   Object.fromEntries(instruments.map((n) => [n, synth(n)])) as Record<Instrument, Sample>
 export const pitch = (sample: Sample, key: number) => 2 ** ((key - sample.root) / 12)
 export function envelope(name: Instrument, len: number) {
+  if (name === 'tines') return { attack: Math.min(0.026, len * 0.48), release: 0.23 }
   const attack =
     name === 'strings'
       ? 0.13

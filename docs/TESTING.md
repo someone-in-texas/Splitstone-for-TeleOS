@@ -1,6 +1,6 @@
-# Verifying Splitstone 1.3.2
+# Verifying Splitstone 1.3.3
 
-For a TeleOS update, start with a disposable 1.3.1 installation. Confirm that 1.3.2 is offered once, and that a later README edit at 1.3.2 leaves the console up to date. Reopen the same six campaign slots and check the saved route, party, XP and Puzzle Club on both devices. Check cancellation before replacing a file.
+For a TeleOS update, start with disposable 1.3.2 installations from both the Game Gallery and GitHub. Confirm that each offers 1.3.3 once and that a later README edit at 1.3.3 leaves the console up to date. Reopen the same six campaign slots and check the saved route, party, XP and Puzzle Club. Check cancellation before replacing a file.
 
 This project runs directly from disk. Tests use disposable files, browser profiles and generated controller input. They never need a player’s saved adventures.
 
@@ -48,11 +48,13 @@ The [name field tests](../tests/names.test.mjs) check actual displayed pixels as
 
 | Check | What to look for |
 | --- | --- |
+| Title | The opening train gives way to quiet stretches and varied visits. Reduced Motion holds the scene still. Leave the music running for five minutes. The full original plays first, followed by both quieter arrangements. Suspend and resume partway through a song. |
+| Options | Move right repeatedly with the stick, D-pad and keyboard. The highlight stays on the tabs until Down. Check Up from the first row, shoulder shortcuts, cancelling each reset and confirming a single page reset. Reopen Options and compare the other pages and campaign saves. |
 | Campaign | Eight browser runs at 720p and 1080p. Both branches at each party size from one to four, including nonconsecutive seats. The pilot starts at the title, reaches both endings and compares the final save. A collection run clears 35 rooms in the first chapter and 18 in the second, with six music bars, 117 amber flecks and 89 train lanterns. |
 | Alternate route | Two simulation tests reopen the fork after both endings and take the other door. A new controller in seat four reloads all 56 cleared rooms and 121 flecks. The original route, both endings, outfits, lamps, hats and Puzzle Club persist. |
 | Return to camp | Reopen the first ending and the second in adjacent files. Check Puzzle Club, the last three field notes, the last four listening tracks and all three new map pages. Equip four different souvenir hats, reload and verify both files. |
 | Native | Four simulated pads with mixed button layouts on the Diamond route. Both credit sequences, suspension with four occupied selectors, a moving trolley, held-button resume, controller settings, blocked fullscreen transfers, final close, separate log reader, local images and a single audio clock. |
-| Arcade | All nine boards solo on an empty console and with four players on a full one. Seven Day Trips, six Moonball courts, six Trestle Dash lines, Party Night, same-round retries and mixed rosters. Compare six campaign files and their six backups byte for byte. |
+| Arcade | All nine boards solo on an empty console and with four players on a full one. Seven Day Trips, six Moonball courts, six Trestle Dash lines, Party Night, same-round retries and mixed rosters. Check four votes on one card, a tied vote, two catches at once and a climber below a teammate. Compare six campaign files and their six backups byte for byte. |
 | Puzzle Club | A four-controller Graphite adventure followed by 48 plans at par. The restored album and ending must agree with the reference session. |
 | Files | Six names, typing and on-screen keys, rename, cancelled erase, valid and corrupt transfers, older versions, stale file selection, quota errors and a second window changing a slot. Both engines also play with controller access, audio and storage denied, then export the memory-only adventure. |
 | Art and log | Captures in shared, two-way, three-player and four-way layouts. Pixel bounds for all 240 hat and shape pairings, crowded dark outfits, player badges and hints. The log check loads every image at seven widths from 320 to 1920 pixels and operates every reveal by keyboard. |

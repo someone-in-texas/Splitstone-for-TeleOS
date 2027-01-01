@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { bank, pitch, rate } from '../src/sound/bank.ts'
-import { cues, score, call, tuneVoices, loop } from '../src/sound/score.ts'
+import { cues, score, call, tuneVoices, loop, beat } from '../src/sound/score.ts'
+import { mixes } from '../src/sound/lofi.ts'
+import { Mixer, align } from '../src/sound/mixer.ts'
+import { initialOptions } from '../src/settings.ts'
 import { renderLoop } from '../tools/mix.mjs'
 import { session } from './session.mjs'
 import { K } from '../src/input.ts'
@@ -24,7 +27,7 @@ test('Sustain loops stay pitched and are smooth across the loop boundary', () =>
     assert.ok(Math.abs(s.data[s.end - 1] - s.data[s.start]) < 0.19)
   }
 })
-for (const cue of cues)
+for (const cue of [...cues, ...Object.keys(mixes)])
   test('Stereo loop • ' + cue, () => {
     const { seconds, peak, dc, seam, rms } = renderLoop(cue, instruments, 4)
     assert.ok(seconds > (cue === 'concert' ? 12 : 60))
@@ -32,6 +35,7 @@ for (const cue of cues)
     assert.ok(Math.abs(dc) < 0.0012)
     assert.ok(seam < 0.04)
     assert.ok(rms > 0.04 && rms < 0.095)
+    if (cue in mixes) assert.ok(rms > 0.05 && rms < 0.06)
     assert.deepEqual(score(cue, 0), score(cue, loop(cue)))
   })
 test('Camp Concert plays only found bars and reached tracks and still allows a return to the map', () => {
@@ -57,8 +61,102 @@ test('Camp Concert plays only found bars and reached tracks and still allows a r
   assert.equal(s.app.run.w.id, 'pipes.quarry')
 })
 
-import { beat } from '../src/sound/score.ts'
-import { align } from '../src/sound/mixer.ts'
+test('Both title arrangements open with the river call and stay off the 27-track album', () => {
+  assert.equal(cues.length, 27)
+  for (const [name, mix] of Object.entries(mixes)) {
+    assert.ok(!cues.includes(name))
+    assert.equal(mix.bars.length, 32)
+    for (const [, tune] of mix.bars) {
+      assert.equal(tune.length, mix.steps)
+      assert.match(tune, /^[a-i.][a-i.\-]*$/)
+      assert.ok(!tune.includes('.-'))
+    }
+    const notes = Array.from({ length: loop(name) }, (_, i) => score(name, i)).flat()
+    for (const n of notes) {
+      assert.ok(instruments[n.instrument] && n.key >= 22 && n.key < 100)
+      assert.ok(n.length > 0 && n.volume > 0 && n.delay >= 0 && n.delay < beat(name))
+    }
+    const lead = name === 'windowSeat' ? 'felt' : 'marimba'
+    assert.deepEqual(
+      notes
+        .filter((n) => n.instrument === lead)
+        .slice(0, 5)
+        .map((n) => Math.round(n.key)),
+      call,
+    )
+    assert.ok(notes.some((n) => n.instrument === (name === 'windowSeat' ? 'tines' : 'flute')))
+  }
+})
+
+// Run the actual scheduler on a silent clock and observe what would reach
+// the speakers. Browser checks separately exercise the Web Audio nodes.
+function monitor() {
+  const gain = () => ({
+    connect() {},
+    disconnect() {},
+    gain: { cancelScheduledValues() {}, setTargetAtTime() {} },
+  })
+  const mixer = new Mixer(),
+    notes = []
+  const clock = { currentTime: 0, state: 'running', createGain: gain }
+  mixer.ctx = clock
+  mixer.buses = { music: gain(), ui: gain(), effects: gain() }
+  mixer.play = (instrument, key, length, volume, time, bus) => notes.push({ instrument, key, time, bus })
+  return { mixer, clock, notes }
+}
+
+test('Idle arrangements switch on the downbeat after the full theme, only on the title screen', () => {
+  const options = initialOptions()
+  for (const idle of [true, false]) {
+    const { mixer, clock, notes } = monitor()
+    const tracks = ['title', ...Object.keys(mixes)]
+    for (let i = 0; i < 6100; i++) {
+      clock.currentTime = i / 20
+      mixer.update(options, 'title', 0, [], 0, undefined, idle)
+    }
+    const order = []
+    let index = 0,
+      downbeat = notes[0].time
+    for (let pass = 0; pass < 3; pass++) {
+      const cue = tracks.find((s) =>
+        score(s, 0).every(
+          (n, i) => n.instrument === notes[index + i].instrument && n.key === notes[index + i].key,
+        ),
+      )
+      assert.ok(cue)
+      order.push(cue)
+      for (let i = 0; i < loop(cue); i++) {
+        for (const n of score(cue, i)) {
+          const played = notes[index++]
+          assert.equal(played.instrument, n.instrument)
+          assert.equal(played.key, n.key)
+          assert.ok(Math.abs(played.time - (downbeat + n.delay)) < 0.00001)
+        }
+        downbeat += beat(cue)
+      }
+    }
+    assert.equal(order[0], 'title')
+    assert.deepEqual(order.sort(), idle ? tracks.sort() : ['title', 'title', 'title'])
+  }
+})
+
+test('Simultaneous votes harmonize on the menu bus and medals use the effects bus', () => {
+  const { mixer, clock, notes } = monitor()
+  for (const note of [0, 1, 2, 3, 2]) mixer.fx({ sound: 'vote', note, rock: -1 })
+  assert.deepEqual(
+    notes.map((n) => n.key),
+    [62, 65, 69, 74],
+  )
+  assert.ok(notes.every((n) => n.bus === 'ui'))
+  for (let tier = 0; tier <= 3; tier++) {
+    notes.length = 0
+    clock.currentTime++
+    mixer.fx({ sound: 'medal', note: tier, rock: -1 })
+    assert.equal(notes.filter((n) => n.instrument === 'glass').length, 2 + tier)
+    assert.ok(notes.every((n) => n.bus === 'effects'))
+  }
+})
+
 test('Pause or a late audio unlock seeks to the next eighth in the two timed songs', () => {
   for (const cue of ['moon', 'dash']) {
     const step = beat(cue)

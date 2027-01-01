@@ -11,7 +11,7 @@ import { rideLength } from '../play/gallery.ts'
 import type { Run } from '../play/run.ts'
 import type { App } from '../app.ts'
 
-function moth(d: Ink, x: number, y: number, t: number) {
+export function moth(d: Ink, x: number, y: number, t: number) {
   const k = Math.sin(t * 0.49)
   d.save(x, y)
   for (const j of [-1, 1]) {

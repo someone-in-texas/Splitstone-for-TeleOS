@@ -223,11 +223,11 @@ for (const engine of ['webkit', 'chromium']) {
       assert.equal((await checkpoint()).world.rocks[0].job, '')
       await press(9, 13, 13, 13, 13, 13, 0, 4, 4)
       await shot(dir + '/remap')
-      await press(0, 13)
+      await press(13, 0, 13)
       await pad(0, 56, 3)
       assert.deepEqual(JSON.parse((await storage())[prefKey]).mapping, [1, 0, 2, 3, 4, 5, 6])
       await shot(dir + '/changed')
-      await press(12, 12, 1)
+      await press(13, 13, 13, 13, 13, 13, 1, 15, 1)
       assert.deepEqual(JSON.parse((await storage())[prefKey]).mapping, [0, 1, 2, 3, 4, 5, 6])
       console.log(
         engine,
